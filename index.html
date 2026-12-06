@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karirópolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bagel+Fat+One&display=swap" rel="stylesheet">
+<style>
+/* Plano: mundo cartum do sertão, único tema. Tinta roxo-escura em todos os contornos, papel creme nos painéis,
+   sol e ferrugem como acentos. Layout: palco 1280x720 escalado, HUD no topo, gestores no rodapé, gaveta à direita. */
+:root{--ink:#2b1f3f;--paper:#fff3d3;--paper-2:#ffe2a0;--sun:#f7b32b;--rust:#d5562b;--leaf:#2f9a52;--sky:#66c4ee;--water:#2aa6e6;--faith:#b45bd0;--bad:#e2462e;--good:#2a9d5c;
+--shadow:0 4px 0 var(--ink);--display:'Bagel Fat One','Baloo 2',system-ui,sans-serif;--body:'Baloo 2',system-ui,sans-serif;color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#1d1530;overflow:hidden;font-family:var(--body);color:var(--ink);-webkit-user-select:none;user-select:none}
+button{font-family:inherit;color:inherit}
+#game{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;overflow:hidden;border-radius:18px;background:linear-gradient(#5fbdf0 0%,#aee4fa 36%,#d8f3fb 46%)}
+#scenery{position:absolute;inset:0}
+#sun{position:absolute;left:1120px;top:84px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#fff6b0 0,#ffd84a 55%,#ffb92e 100%);box-shadow:0 0 0 14px rgba(255,236,140,.35),0 0 60px 30px rgba(255,220,100,.35)}
+.cloud{position:absolute;height:34px;border-radius:30px;background:#fff;opacity:.92;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:46px;height:46px;left:18px;top:-22px}.cloud::after{width:34px;height:34px;left:58px;top:-14px}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(1500px)}}
+.fall{position:absolute;top:236px;height:70px;border-radius:0 0 12px 12px;background:repeating-linear-gradient(180deg,#e9fbff 0 8px,#7fd4f5 8px 16px);background-size:100% 32px;animation:flow .7s linear infinite;border:3px solid var(--ink);border-top:0;transition:width .8s,opacity .8s,left .8s}
+@keyframes flow{to{background-position:0 32px}}
+#dry{position:absolute;inset:0;background:#d99a3a;mix-blend-mode:multiply;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#alarm{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(226,70,46,.0);transition:box-shadow .8s}
+#alarm.on{box-shadow:inset 0 0 120px 30px rgba(226,70,46,.55)}
+/* construções */
+#buildings{position:absolute;inset:0;z-index:10;pointer-events:none}
+.bld{position:absolute;cursor:pointer;transition:transform .15s;pointer-events:auto}
+.bld>img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(43,31,63,.28))}
+.bld:hover{transform:translateY(-4px)}
+.bld.pop{animation:pop .6s}
+@keyframes pop{30%{transform:scale(1.08)}60%{transform:scale(.97)}}
+.bld.spot>img{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px var(--sun)) drop-shadow(0 0 22px var(--sun))}
+.plate{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);padding:1px 12px 3px;white-space:nowrap;font-weight:800;font-size:15px;text-align:center;line-height:1.15}
+.plate i{display:flex;gap:3px;justify-content:center;margin-top:2px}
+.plate i b{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#e7d3a1}
+.plate i b.on{background:var(--sun)}
+.bubble{position:absolute;left:50%;top:-6px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:var(--sun);border:3px solid var(--ink);border-radius:30px;box-shadow:var(--shadow);padding:2px 12px 2px 6px;font-weight:800;font-size:18px;cursor:pointer;animation:bob 1s ease-in-out infinite;z-index:5}
+.bubble.show{display:flex}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}
+.badge{position:absolute;right:4px;top:30%;display:none;background:var(--bad);color:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 8px;font-weight:800;font-size:14px;box-shadow:var(--shadow);animation:bob 1.2s ease-in-out infinite}
+.badge.show{display:block}
+.smoke{position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;opacity:0;animation:puff 3.2s ease-out infinite}
+.smoke.off{display:none}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.0}15%{opacity:.85}100%{transform:translate(26px,-90px) scale(1.7);opacity:0}}
+.dust{position:absolute;width:30px;height:20px;border-radius:50%;background:#d9b682;opacity:0;animation:dust 2.6s ease-out infinite}
+@keyframes dust{0%{transform:translate(0,0) scale(.5);opacity:0}25%{opacity:.7}100%{transform:translate(-30px,-46px) scale(1.8);opacity:0}}
+/* HUD */
+#hud{position:absolute;left:12px;right:12px;top:10px;display:flex;gap:10px;align-items:center;z-index:30}
+#logo{width:176px;line-height:.95}
+#logo span{font-family:var(--display);font-size:31px;color:var(--sun);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+#logo small{display:block;font-weight:800;font-size:14px;color:#fff;text-shadow:0 2px 0 var(--ink);margin-top:2px}
+.hud-card{position:relative;flex:1;height:64px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);display:flex;align-items:flex-start;gap:9px;padding:5px 10px}
+.hud-card .ico{width:38px;height:38px;flex:none;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;overflow:hidden;background:var(--paper-2)}
+.hud-card .ico svg{width:24px;height:24px}
+.hud-card .ico.sold{background:#cdeec4}
+.hud-card .ico.sold img{width:150%;margin-top:6px}
+.hud-card label{display:block;font-size:12px;font-weight:800;opacity:.75;line-height:1.1}
+.hud-card b{font-size:21px;line-height:1;font-weight:800}
+.hud-card em{font-style:normal;font-size:12px;font-weight:800;margin-left:6px;color:var(--good)}
+.hud-card em.neg{color:var(--bad)}
+.bar{position:absolute;left:10px;right:10px;bottom:6px;height:11px;background:#ecd9a8;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.bar span{display:block;height:100%;width:50%;transition:width .5s;border-right:2px solid var(--ink)}
+#c-sust .bar span{background:var(--leaf)}#c-cult .bar span{background:var(--faith)}#c-water .bar span{background:var(--water)}
+.low .bar span{background:var(--bad)!important}
+.low{animation:alert .8s infinite alternate}
+@keyframes alert{to{background:#ffd0c6}}
+.hud-card.spot,.dock-card.spot,#goal.spot{outline:5px solid var(--sun);outline-offset:3px;animation:spotp .8s infinite alternate}
+@keyframes spotp{to{outline-color:#fff}}
+#ctl{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#ctl>div{display:flex;gap:5px}
+#ctl .ibtn{height:29px;min-width:0;font-size:13px;padding:0 9px;border-radius:9px;box-shadow:0 3px 0 var(--ink)}
+.ibtn{min-width:40px;height:40px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);box-shadow:var(--shadow);font-weight:800;font-size:15px;cursor:pointer;padding:0 8px}
+.ibtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ibtn.on{background:var(--sun)}
+.ibtn:focus-visible,.btn:focus-visible,.dock-card:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.btn{border:3px solid var(--ink);border-radius:14px;background:var(--paper-2);box-shadow:var(--shadow);font-weight:800;font-size:16px;padding:6px 16px;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--sun)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
+/* esquerda: meta + avisos */
+#left{position:absolute;left:14px;top:92px;width:290px;z-index:20}
+#goal{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:6px 12px 8px;font-weight:700;font-size:14px;line-height:1.25}
+#goal h4{margin:0 0 2px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+#goal .gbar{height:10px;border:2px solid var(--ink);border-radius:8px;background:#ecd9a8;overflow:hidden;margin-top:4px}
+#goal .gbar span{display:block;height:100%;background:var(--rust);width:0;transition:width .6s}
+#chips{position:absolute;left:318px;top:96px;width:610px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.chip{display:flex;gap:6px;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:1px 10px 2px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--ink);background:var(--paper);animation:chipin .3s}
+@keyframes chipin{from{transform:translateX(-30px);opacity:0}}
+.chip.bad{background:#ffc7bc}.chip.good{background:#c9f0c4}.chip.info{background:#cbeaff}
+.chip small{font-weight:700;opacity:.8}
+/* dock */
+#dock{position:absolute;left:0;right:0;bottom:0;height:112px;background:linear-gradient(rgba(43,31,63,0),rgba(43,31,63,.55) 35%);z-index:25;display:flex;align-items:flex-end;gap:6px;padding:0 12px 8px}
+.dock-card{position:relative;flex:1;height:98px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 2px 3px;overflow:visible;transition:transform .12s}
+.dock-card:hover{transform:translateY(-5px)}
+.dock-card img{position:absolute;bottom:34px;height:76px;max-width:84px;object-fit:contain;filter:grayscale(1) brightness(.75);transition:filter .3s}
+.dock-card.hired img{filter:none}
+.dock-card .nm{font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
+.dock-card .st{font-size:12px;font-weight:700;line-height:1.1;opacity:.85}
+.dock-card.ready{background:#d7f7cf;animation:readyp 1s infinite alternate}
+@keyframes readyp{to{transform:translateY(-6px)}}
+.dock-card.ready .st{color:#13703a;opacity:1;font-weight:800}
+.dock-card .cdbar{position:absolute;left:5px;right:5px;top:5px;height:5px;border-radius:4px;background:rgba(43,31,63,.2);overflow:hidden;display:none}
+.dock-card.cool .cdbar{display:block}
+.dock-card .cdbar span{display:block;height:100%;background:var(--rust)}
+.dock-card.sel{outline:4px solid var(--sun);outline-offset:2px}
+/* gaveta */
+#drawer{position:absolute;right:14px;top:92px;width:332px;max-height:506px;overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);z-index:35;padding:14px;display:none}
+#drawer.open{display:block;animation:slide .25s}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+.dr-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.dr-head img{height:92px;max-width:110px;object-fit:contain;flex:none}
+.dr-head h3{margin:0;font-family:var(--display);font-size:20px;line-height:1.05;font-weight:400}
+.dr-head p{margin:2px 0 0;font-size:13px;font-weight:700;opacity:.75;line-height:1.15}
+.dr-x{position:absolute;right:8px;top:6px;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-weight:800;cursor:pointer;line-height:1}
+.stat{display:flex;justify-content:space-between;font-weight:700;border-bottom:2px dashed rgba(43,31,63,.25);padding:3px 0;font-size:15px}
+.stat b{font-weight:800}
+.dr-note{font-size:13.5px;font-weight:600;line-height:1.3;margin:8px 0}
+.dr-note strong{font-weight:800}
+.dr-tag{display:inline-block;background:var(--paper-2);border:2px solid var(--ink);border-radius:8px;font-size:12px;font-weight:800;padding:0 7px;margin-right:4px}
+.dr-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dr-warn{background:#ffc7bc;border:2px solid var(--ink);border-radius:10px;padding:4px 8px;font-size:13px;font-weight:700;margin-top:8px}
+/* mensagens */
+#toast{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:#fff;border-radius:14px;padding:5px 16px;font-weight:700;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.3);animation:toast 4s forwards;max-width:640px;text-align:center}
+@keyframes toast{0%{transform:translateY(14px);opacity:0}8%,85%{transform:none;opacity:1}100%{opacity:0}}
+.float{position:absolute;font-weight:800;font-size:22px;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:50;animation:floatup 1.4s ease-out forwards;white-space:nowrap}
+@keyframes floatup{to{transform:translateY(-70px);opacity:0}}
+#say{position:absolute;left:22px;bottom:118px;z-index:55;display:none;align-items:flex-end;gap:6px;pointer-events:none}
+#say.show{display:flex;animation:sayin .4s}
+@keyframes sayin{from{transform:translateX(-120px);opacity:0}}
+#say img{height:230px;filter:drop-shadow(0 6px 0 rgba(43,31,63,.35))}
+#say .tx{background:#fff;border:3px solid var(--ink);border-radius:18px 18px 18px 4px;padding:8px 14px;font-weight:800;font-size:17px;max-width:250px;margin-bottom:150px;box-shadow:var(--shadow)}
+#say .tx small{display:block;font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}
+/* eventos */
+#modal{position:absolute;inset:0;background:rgba(30,18,50,.62);z-index:70;display:none;place-items:center}
+#modal.open{display:grid}
+.ev{width:760px;background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:18px 22px 18px 18px;display:flex;gap:18px;animation:evin .35s}
+@keyframes evin{from{transform:scale(.85) translateY(30px);opacity:0}}
+.ev>img{height:250px;max-width:170px;object-fit:contain;flex:none;align-self:flex-end}
+.ev .tag{display:inline-block;background:var(--rust);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 10px;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.ev .tag.good{background:var(--good)}
+.ev h2{font-family:var(--display);font-weight:400;font-size:27px;line-height:1.05;margin:6px 0 6px}
+.ev p{margin:0 0 10px;font-size:16px;font-weight:600;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:var(--shadow);padding:6px 12px 7px;cursor:pointer}
+.opt:hover:not([disabled]){background:var(--paper-2)}
+.opt b{display:flex;justify-content:space-between;gap:10px;font-size:16px;font-weight:800}
+.opt span{display:block;font-size:13.5px;font-weight:600;line-height:1.25;opacity:.85}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.opt.pick{background:var(--sun);animation:pickp .6s}
+@keyframes pickp{50%{transform:scale(1.03)}}
+/* telas */
+.screen{position:absolute;inset:0;z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.screen.open{display:flex}
+#title{background:linear-gradient(#4db4ee,#b8e8fb 55%,#f9e9a6 55.1%,#8cc85c 72%)}
+#title h1{font-family:var(--display);font-weight:400;font-size:104px;line-height:1;margin:0;color:var(--sun);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+#title p{font-weight:800;font-size:22px;margin:10px 0 18px;max-width:700px;line-height:1.25;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink)}
+#title .row,#cover .row{display:flex;gap:14px}
+#strip{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;align-items:flex-end;pointer-events:none}
+#strip img{height:190px;width:auto;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3))}
+#strip img:nth-child(odd){height:170px}
+#end{background:rgba(30,18,50,.78)}
+.endcard{background:var(--paper);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:22px 34px;max-width:760px;display:flex;gap:22px;align-items:center;text-align:left;animation:evin .4s}
+.endcard img{height:260px}
+.endcard h2{font-family:var(--display);font-weight:400;font-size:38px;margin:0 0 6px;line-height:1}
+.endcard p{margin:0 0 6px;font-weight:600;font-size:16px;line-height:1.3}
+.endcard .sc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.endcard .sc div{background:var(--paper-2);border:3px solid var(--ink);border-radius:12px;padding:3px 8px;text-align:center;font-size:12px;font-weight:700}
+.endcard .sc b{display:block;font-size:22px;font-weight:800}
+/* apresentação */
+#cover{background:linear-gradient(#4db4ee,#d4f1fb 50%,#9bd16a 51%);z-index:80}
+#cover h1{font-family:var(--display);font-weight:400;font-size:70px;margin:0;color:var(--sun);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);line-height:1}
+#cover p{font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink);margin:6px 0 12px;max-width:740px}
+#cover .gal{display:flex;align-items:flex-end;justify-content:center;gap:0;margin:10px 0 8px}
+#cover .gal img{height:210px;margin:0 -6px;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3));animation:idle 2.4s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-8px)}}
+#pbar{position:absolute;left:12px;right:12px;bottom:10px;height:104px;z-index:75;background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);display:none;align-items:center;gap:16px;padding:8px 16px}
+#pbar.open{display:flex}
+#pbar .pn{font-family:var(--display);font-size:38px;color:var(--rust);width:70px;text-align:center;line-height:1;flex:none}
+#pbar .pn small{display:block;font-family:var(--body);font-size:12px;font-weight:800;color:var(--ink);opacity:.6}
+#pbar .pt{flex:1}
+#pbar h3{margin:0;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.05}
+#pbar p{margin:2px 0 0;font-weight:600;font-size:14.5px;line-height:1.25}
+#pbar .nav{display:flex;flex-direction:column;gap:6px;flex:none}
+#pbar .nrow{display:flex;gap:6px;justify-content:flex-end}
+#pbar .ibtn{height:34px;min-width:0;font-size:14px;padding:0 12px}
+#pdots{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);display:flex;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:3px 9px}
+#pdots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#e7d3a1;cursor:pointer}
+#pdots i.on{background:var(--rust)}
+#road{position:absolute;inset:0;z-index:72;background:rgba(30,18,50,.7);display:none;place-items:center}
+#road.open{display:grid}
+#road .endcard{max-width:900px;display:block}
+#road ul{margin:8px 0 14px;padding-left:20px;font-weight:600;font-size:16px;line-height:1.4}
+body.presenting #pbar{top:90px;bottom:auto;height:96px}
+body.presenting #left{top:216px}
+body.presenting #chips{top:216px}
+body.presenting #drawer{top:216px;max-height:380px}
+@media (max-width:700px){#hint-mobile{display:block}}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="scenery">
+    <svg width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true">
+      <defs>
+        <linearGradient id="gTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ad35f"/><stop offset="1" stop-color="#3f9f52"/></linearGradient>
+        <linearGradient id="gCliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e48a46"/><stop offset="1" stop-color="#a9532c"/></linearGradient>
+        <linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8da6c"/><stop offset=".5" stop-color="#86c85a"/><stop offset="1" stop-color="#5fae4c"/></linearGradient>
+      </defs>
+      <path d="M0 262 Q120 205 260 236 T520 218 T800 236 T1100 208 T1280 240 V340 H0Z" fill="#a9ddb9" opacity=".75"/>
+      <path d="M-10 216 L110 178 Q160 160 240 158 L1030 154 Q1120 156 1170 180 L1290 216 V270 H-10Z" fill="url(#gTop)" stroke="#2b1f3f" stroke-width="4"/>
+      <g id="mesaTrees"></g>
+      <path d="M-10 236 H1290 V302 L1240 298 L1200 314 L1130 300 L1050 316 L960 302 L880 314 L790 300 L700 318 L610 302 L520 316 L430 300 L340 314 L250 300 L160 314 L80 300 L-10 310Z" fill="url(#gCliff)" stroke="#2b1f3f" stroke-width="4"/>
+      <g stroke="#7d3b1d" stroke-width="3" opacity=".45" fill="none"><path d="M10 256 H1270"/><path d="M0 276 H1280"/><path d="M60 236 v22 M180 258 v20 M320 236 v22 M470 258 v20 M600 236 v22 M760 258 v20 M900 236 v22 M1050 258 v20 M1190 236 v22"/></g>
+      <path d="M0 312 Q200 296 400 308 T800 304 T1280 308 V720 H0Z" fill="url(#gGround)" stroke="#2b1f3f" stroke-width="4"/>
+      <path d="M-10 470 C120 520 300 520 430 480 S640 420 760 470 S1000 560 1290 500" fill="none" stroke="#a67339" stroke-width="58" stroke-linecap="round" opacity=".35"/>
+      <path d="M-10 470 C120 520 300 520 430 480 S640 420 760 470 S1000 560 1290 500" fill="none" stroke="#efd08e" stroke-width="46" stroke-linecap="round"/>
+      <path d="M430 480 C470 420 560 400 620 380" fill="none" stroke="#efd08e" stroke-width="30" stroke-linecap="round"/>
+      <ellipse cx="228" cy="308" rx="52" ry="9" fill="#5ec1ee" stroke="#2b1f3f" stroke-width="3"/>
+      <ellipse cx="644" cy="308" rx="52" ry="9" fill="#5ec1ee" stroke="#2b1f3f" stroke-width="3"/>
+      <ellipse cx="1060" cy="308" rx="52" ry="9" fill="#5ec1ee" stroke="#2b1f3f" stroke-width="3"/>
+      <g id="decor"></g>
+    </svg>
+    <div id="sun"></div>
+    <div class="cloud" style="top:112px;width:120px;animation-duration:90s;animation-delay:-20s"></div>
+    <div class="cloud" style="top:172px;width:90px;animation-duration:120s;animation-delay:-70s;opacity:.8"></div>
+    <div class="cloud" style="top:96px;width:150px;animation-duration:150s;animation-delay:-110s"></div>
+    <div class="fall" id="fall1" style="left:216px"></div>
+    <div class="fall" id="fall2" style="left:632px"></div>
+    <div class="fall" id="fall3" style="left:1048px"></div>
+  </div>
+  <div id="buildings"></div>
+  <div id="dry"></div><div id="alarm"></div>
+
+  <header id="hud">
+    <div id="logo"><span>Karirópolis</span><small id="date">Jan · Ano 1</small></div>
+    <div class="hud-card" id="c-coins"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f7b32b" stroke="#2b1f3f" stroke-width="2.4"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#2b1f3f" font-family="Baloo 2,sans-serif">K</text></svg></div><div><label>Moedas</label><b id="v-coins">0</b><em id="v-rate">+0/dia</em></div></div>
+    <div class="hud-card" id="c-sust"><div class="ico sold"><img src="img/soldadinho.png" alt=""></div><div><label>Sustentabilidade</label><b id="v-sust">0%</b></div><div class="bar"><span id="f-sust"></span></div></div>
+    <div class="hud-card" id="c-cult"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.2 6.6.5-5 4.4 1.6 6.5L12 16.2 6.2 19.6l1.6-6.5-5-4.4 6.6-.5z" fill="#b45bd0" stroke="#2b1f3f" stroke-width="2" stroke-linejoin="round"/></svg></div><div><label>Cultura e Fé</label><b id="v-cult">0%</b></div><div class="bar"><span id="f-cult"></span></div></div>
+    <div class="hud-card" id="c-water"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2.5C8 8 5.5 11 5.5 14.6a6.5 6.5 0 0013 0C18.5 11 16 8 12 2.5z" fill="#2aa6e6" stroke="#2b1f3f" stroke-width="2.2" stroke-linejoin="round"/></svg></div><div><label>Água e Nascentes</label><b id="v-water">0%</b></div><div class="bar"><span id="f-water"></span></div></div>
+    <div id="ctl">
+      <div><button class="ibtn" id="b-pause" aria-label="Pausar o jogo">Pausar</button><button class="ibtn" data-sp="1">1×</button><button class="ibtn" data-sp="2">2×</button><button class="ibtn" data-sp="4">4×</button></div>
+      <div><button class="ibtn" id="b-restart">Reiniciar</button><button class="ibtn" id="b-back" title="Voltar ao menu inicial">Voltar</button><button class="ibtn" id="b-pres" title="Modo apresentação">Cenas</button></div>
+    </div>
+  </header>
+
+  <aside id="left">
+    <div id="goal"></div>
+  </aside>
+  <div id="chips"></div>
+
+  <aside id="drawer" aria-live="polite"></aside>
+  <div id="say"><img id="say-img" alt=""><div class="tx"><small id="say-nm"></small><span id="say-tx"></span></div></div>
+  <div id="toast"></div>
+  <footer id="dock"></footer>
+
+  <div id="modal"></div>
+
+  <div id="title" class="screen open">
+    <h1>Karirópolis</h1>
+    <p>Gerencie uma cidade do Cariri aos pés da Chapada do Araripe. Faça o caixa crescer sem deixar a natureza e a cultura chegarem a zero.</p>
+    <div class="row"><button class="btn pri" id="b-continue" style="font-size:22px;padding:8px 28px;display:none">Continuar jogo</button><button class="btn pri" id="b-start" style="font-size:22px;padding:8px 28px">Novo jogo</button><button class="btn" id="b-tour" style="font-size:22px;padding:8px 24px">Ver apresentação</button></div>
+    <div id="strip"></div>
+  </div>
+  <div id="end" class="screen"></div>
+  <div id="cover" class="screen">
+    <h1>Karirópolis</h1>
+    <p>Jogo de simulação e gestão econômica no Cariri cearense</p>
+    <div class="gal" id="gal"></div>
+    <div class="row"><button class="btn pri" id="b-cover-go" style="font-size:20px">Começar as cenas</button><button class="btn" id="b-cover-x" style="font-size:20px">Sair</button></div>
+  </div>
+  <div id="road"></div>
+  <div id="pbar">
+    <div class="pn" id="pn"></div>
+    <div class="pt"><h3 id="pt"></h3><p id="pp"></p></div>
+    <div class="nav"><div class="nrow"><button class="ibtn" id="p-prev">Voltar</button><button class="ibtn" id="p-pause">Pausar</button><button class="ibtn" id="p-next">Próxima</button></div><div class="nrow"><button class="ibtn" id="p-restart">Reiniciar</button><button class="ibtn on" id="p-voice" aria-pressed="true" title="Narração por voz">Voz</button><button class="ibtn on" id="p-auto" aria-pressed="true" title="Avançar sozinho ao fim da fala">Auto</button><button class="ibtn" id="p-x">Sair</button></div></div>
+    <div id="pdots"></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const MONTHS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const WIN_LVL=14, MAXL=5;
+
+/* ---------- dados ---------- */
+const BLD={
+ santuario:{name:'Santuário',sub:'Igreja Matriz',base:2.6,cost:350,x:24,y:262,w:380,r:.85,desc:'Recebe romeiros e turismo religioso. Rende mais quando Cultura e Fé está alta, e cresce o fluxo de visitantes.'},
+ feira:{name:'Feira e Artesanato',sub:'Cerâmica, renda, pequi',base:3.4,cost:300,x:410,y:196,w:400,r:.6217,desc:'Vende cerâmica, renda, pequi e alimentos. Depende de Cultura e Fé e sofre com gargalos de fluxo.'},
+ engenho:{name:'Engenho de Rapadura',sub:'Agroindústria',base:4.2,cost:400,x:540,y:394,w:310,r:.6917,desc:'Produz rapadura e derivados. Consome água e para se as nascentes secam.'},
+ pedreira:{name:'Pedreira e Fósseis',sub:'Minério e geoturismo',base:7,cost:500,x:880,y:268,w:360,r:.76,desc:'Receita rápida com minério e geoturismo. Cada nível pesa na Sustentabilidade.'}
+};
+const BIDS=Object.keys(BLD);
+const CH=[
+ {id:'joca',short:'Joca',name:'Seu Joca do Gibão',role:'Gestão e Finanças',cost:200,pas:{cost:.85},passive:'Melhorias 15% mais baratas.',act:{name:'Auditoria',cost:0,cd:60,text:'Melhorias 30% mais baratas por 20 dias.',say:'Vamos fazer as contas direitinho!',run(){addFx({id:'auditoria',label:'Auditoria',icon:'📋',days:20,kind:'good',mods:{cost:.7}})}}},
+ {id:'bento',short:'Bento',name:'Bento Brita-Fóssil',role:'Mineração e Geoturismo',cost:220,pm:{pedreira:1.25},pas:{mining:.75},passive:'Pedreira rende 25% mais e pesa 25% menos na Sustentabilidade.',act:{name:'Descoberta de fóssil',cost:0,cd:70,text:'Geoturismo: +90 moedas e Cultura +4.',say:'Achei um fóssil de pterossauro!',run(){gain(90);G.cult=clamp(G.cult+4)}}},
+ {id:'chico',short:'Chico',name:'Chico Cascudo',role:'Feira e Agricultura Familiar',cost:160,pm:{feira:1.2},pas:{feiraWater:.5},passive:'Feira rende 20% mais e gasta metade da água.',act:{name:'Dia do Pequi',cost:0,cd:50,text:'Feira ×1,6 por 12 dias e Cultura +3.',say:'Pequi fresquinho, venham ver!',run(){addFx({id:'pequi',label:'Dia do Pequi',icon:'🥭',days:12,kind:'good',mods:{feira:1.6}});G.cult=clamp(G.cult+3)}}},
+ {id:'capitao',short:'Capitão',name:'Capitão Penacho Rubro',role:'Defesa Ambiental e Ecoturismo',cost:240,pas:{mining:.6},passive:'A mineração pesa 40% menos na Sustentabilidade.',act:{name:'Operação Chapada',cost:20,cd:55,text:'Bloqueia queimadas e desmatamento: Sustentabilidade +20.',say:'Ninguém passa sem licença!',run(){G.sust=clamp(G.sust+20)}}},
+ {id:'arari',short:'Arari',name:'Arari, o Guardião',role:'Nascentes e Extrativismo',cost:200,pas:{waterRegen:1.5,drought:.5},passive:'Água se recupera 50% mais rápido e a seca pesa metade.',act:{name:'Proteger nascentes',cost:15,cd:45,text:'Água +25 e religa o Engenho se estiver parado.',say:'A mata cuida da água.',run(){G.water=clamp(G.water+25);rmFx('engenho_parado')}}},
+ {id:'romualdo',short:'Romualdo',name:'Mestre Romualdo do Cajado',role:'Turismo Religioso e Estratégia',cost:220,pm:{santuario:1.25},passive:'Santuário rende 25% mais.',act:{name:'Convocar romaria',cost:40,cd:90,text:'Santuário ×2 por 15 dias, Cultura +8, mas o fluxo sobe 25%.',say:'Venham todos, a romaria vai sair!',run(){addFx({id:'romaria_x',label:'Romaria',icon:'⛪',days:15,kind:'good',mods:{santuario:2}});G.cult=clamp(G.cult+8);addPress(25)}}},
+ {id:'damiao',short:'Damião',name:'Rei Damião das Fitas',role:'Economia Criativa e Cultura',cost:180,pas:{cultDecay:.6},passive:'Cultura e Fé cai 40% mais devagar.',act:{name:'Festival de Reisado',cost:50,cd:70,text:'Cultura +22 e Feira ×1,3 por 10 dias.',say:'Toca o pandeiro, meu povo!',run(){G.cult=clamp(G.cult+22);addFx({id:'reisado',label:'Reisado',icon:'👑',days:10,kind:'good',mods:{feira:1.3}})}}},
+ {id:'lourival',short:'Lourival',name:'Lourival do Pífano',role:'Festejos e Produtividade',cost:150,passive:'Tudo rende 8% mais quando Cultura e Fé está em 50% ou mais.',act:{name:'Banda cabaçal',cost:20,cd:60,text:'Toda a produção ×1,25 por 12 dias e Cultura +4.',say:'Ritmo na lida, ritmo no ganho!',run(){addFx({id:'cabacal',label:'Banda cabaçal',icon:'🎺',days:12,kind:'good',mods:{all:1.25}});G.cult=clamp(G.cult+4)}}},
+ {id:'quiteria',short:'Quitéria',name:'Dona Quitéria do Barro',role:'Artesanato e Renda',cost:170,pm:{feira:1.15},passive:'Feira rende 15% mais.',act:{name:'Mostra de cerâmica',cost:0,cd:60,text:'Venda para fora: +70 moedas e Cultura +4.',say:'Barro bom vira dinheiro.',run(){gain(70);G.cult=clamp(G.cult+4)}}},
+ {id:'tonho',short:'Tonho',name:'Tonho Tronco-Forte',role:'Construção e Mutirão',cost:190,pas:{cost:.9},passive:'Melhorias 10% mais baratas.',act:{name:'Mutirão',cost:0,cd:60,text:'Obras de infraestrutura: o fluxo de visitantes cai 50 pontos.',say:'Muitas mãos, pouco trabalho!',run(){G.press=Math.max(0,G.press-50);if(G.press<40)G.garg=false}}},
+ {id:'vitorino',short:'Vitorino',name:'Vitorino Asa-Rápida',role:'Logística e Comércio',cost:210,pm:{all:1.05},pas:{press:.6},passive:'Tudo rende 5% mais e o fluxo de visitantes sobe 40% menos.',act:{name:'Rota inter-regional',cost:0,cd:65,text:'Crato, Juazeiro e Barbalha ligados: +60 moedas e fluxo −25.',say:'Entrega expressa pelos ares!',run(){gain(60);G.press=Math.max(0,G.press-25);if(G.press<40)G.garg=false}}},
+ {id:'boi',short:'Boi Melado',name:'Boi Melado',role:'Agroindústria e Engenhos',cost:200,pm:{engenho:1.25},passive:'Engenho rende 25% mais.',act:{name:'Moagem dobrada',cost:20,cd:55,text:'Engenho ×2 por 10 dias, mas gasta 4 de Água.',say:'Moenda cheia, rapadura boa!',run(){addFx({id:'moagem',label:'Moagem dobrada',icon:'🍬',days:10,kind:'good',mods:{engenho:2}});G.water=clamp(G.water-4)}}}
+];
+const CHI=Object.fromEntries(CH.map(c=>[c.id,c]));
+const imgSrc=n=>'img/'+n+'.png';
+
+/* ---------- estado ---------- */
+const BASE=()=>({day:0,coins:300,sust:70,cult:50,water:70,press:0,garg:false,speed:1,paused:false,earned:0,
+ b:{santuario:{lvl:1,stock:0},feira:{lvl:1,stock:0},engenho:{lvl:1,stock:0},pedreira:{lvl:1,stock:0}},
+ team:{},fx:[],evCd:{},nextEv:40,noEvents:false,rate:0,lastEv:-99,decisions:0});
+let G=BASE(), started=false, modalOpen=false, ended=false, presenting=false, curEv=null, drawerSel=null;
+
+const has=id=>!!G.team[id];
+const L=b=>G.b[b].lvl;
+const month=()=>Math.floor((G.day%360)/30);
+const rainy=()=>month()<=4;
+const sumLvl=()=>BIDS.reduce((s,b)=>s+L(b),0);
+const sat=()=>clamp(.4*G.cult+.35*G.sust+.25*G.water-(G.garg?15:0));
+const blocked=()=>sat()<35;
+function P(key){let m=1;for(const id in G.team){const c=CHI[id];if(c.pas&&c.pas[key])m*=c.pas[key]}return m}
+function fxm(k){let m=1;G.fx.forEach(f=>{if(f.mods&&f.mods[k])m*=f.mods[k]});return m}
+function mult(bid){let m=1;for(const id in G.team){const c=CHI[id];if(c.pm){m*=c.pm[bid]||1;m*=c.pm.all||1}}
+ if(has('lourival')&&G.cult>=50)m*=1.08;m*=fxm(bid)*fxm('all');
+ if(G.garg&&(bid==='feira'||bid==='santuario'))m*=.7;return m}
+function income(bid){const B=BLD[bid];let v=B.base*Math.pow(L(bid),1.25);
+ if(bid==='santuario'||bid==='feira')v*=.6+.8*G.cult/100;
+ if(bid==='engenho'){if(G.water<15||G.fx.some(f=>f.id==='engenho_parado'))return 0;v*=.6+.4*G.water/100}
+ v*=mult(bid);if(blocked())v*=.75;return v}
+const upCost=bid=>Math.round(BLD[bid].cost*Math.pow(1.8,L(bid)-1)*P('cost')*fxm('cost'));
+function addFx(f){const i=G.fx.findIndex(x=>x.id===f.id);if(i>=0)G.fx[i]=f;else G.fx.push(f)}
+function rmFx(id){G.fx=G.fx.filter(f=>f.id!==id)}
+function gain(n){G.coins+=n;G.earned+=n}
+function addPress(n){G.press=Math.min(120,G.press+n*P('press'));if(!G.garg&&G.press>=70)G.garg=true}
+
+/* ---------- tick ---------- */
+function tick(){
+ G.day++;
+ G.fx.forEach(f=>f.days--);
+ let drain=.10*L('engenho')+.03*L('feira')*P('feiraWater');
+ G.fx.forEach(f=>{if(f.drain&&f.drain.water)drain+=f.drain.water*P('drought')});
+ G.fx=G.fx.filter(f=>f.days>0);
+ let tot=0;
+ BIDS.forEach(b=>{const v=income(b);tot+=v;G.b[b].stock=Math.min(Math.max(40,v*25),G.b[b].stock+v)});
+ G.rate=tot;
+ const regen=(rainy()?.5:.08)*(.55+G.sust/220)*P('waterRegen');
+ G.water=clamp(G.water+regen-drain);
+ G.sust=clamp(G.sust+.10-.32*L('pedreira')*P('mining')*fxm('pedreira'));
+ G.cult=clamp(G.cult+.05*L('santuario')-.15*P('cultDecay'));
+ G.press=Math.max(0,G.press-1.2);
+ if(!G.garg&&G.press>=70)G.garg=true;else if(G.garg&&G.press<40)G.garg=false;
+ for(const id in G.team)if(G.team[id].cd>0)G.team[id].cd--;
+ if(G.sust<=0||G.cult<=0){endGame(false);render();return}
+ if(winCheck()){endGame(true);render();return}
+ if(!G.noEvents)scheduleEvents();
+ render();
+}
+function winCheck(){return sumLvl()>=WIN_LVL&&G.sust>=40&&G.cult>=40&&sat()>=50}
+function scheduleEvents(){
+ const dm=G.day%360;
+ if(dm===150){showEvent('pau');return}
+ if(dm===240){showEvent('romaria');return}
+ if(G.day>=G.nextEv&&G.day-G.lastEv>12){
+  const pool=Object.keys(EV).filter(k=>!EV[k].sched&&EV[k].ok&&EV[k].ok()&&(G.evCd[k]||0)<=G.day);
+  G.nextEv=G.day+rnd(36,58);
+  if(!pool.length)return;
+  const bag=[];pool.forEach(k=>{for(let i=0;i<(EV[k].w||1);i++)bag.push(k)});
+  showEvent(bag[rnd(0,bag.length-1)]);
+ }
+}
+
+/* ---------- eventos ---------- */
+const EV={
+ ambiental:{npc:'capitao',tag:'Risco ambiental',title:'As nascentes da Chapada estão em perigo',w:4,
+  text:'A mineração avançou além da conta. O Soldadinho-do-Araripe some das matas e as nascentes perdem vazão. Sem ação, o Engenho para por falta de água.',
+  ok:()=>G.sust<45&&L('pedreira')>=2,
+  ch:[
+   {t:'Acionar Capitão Penacho Rubro e Arari',cost:()=>(has('capitao')||has('arari'))?0:90,sub:()=>((has('capitao')||has('arari'))?'Equipe já contratada, sem custo.':'Fiscalização emergencial.')+' Sustentabilidade +20 e Água +15.',run(){G.sust=clamp(G.sust+20);G.water=clamp(G.water+15)}},
+   {t:'Reduzir a Pedreira por 30 dias',cost:()=>0,sub:()=>'Pedreira produz 60% menos. Sustentabilidade +10.',run(){addFx({id:'pedreira_lenta',label:'Pedreira reduzida',icon:'⛏️',days:30,kind:'good',mods:{pedreira:.4}});G.sust=clamp(G.sust+10)}},
+   {t:'Ignorar o alerta',cost:()=>0,sub:()=>'Água −20, Sustentabilidade −10 e Engenho parado por 20 dias.',run(){G.water=clamp(G.water-20);G.sust=clamp(G.sust-10);addFx({id:'engenho_parado',label:'Engenho parado',icon:'⛔',days:20,kind:'bad',mods:{}})}}
+  ]},
+ romaria:{npc:'romualdo',tag:'Sazonalidade e superlotação',title:'Romaria de Setembro: a cidade lota',sched:true,
+  text:'Milhares de romeiros chegam a Karirópolis. As moedas vão entrar, mas ruas, água e hospedagem têm limite. Como organizar a festa?',
+  ch:[
+   {t:'Receber todos, no improviso',cost:()=>0,sub:()=>'Santuário ×2 por 20 dias e Cultura +12. Fluxo +60: gargalo logístico à vista.',run(){addFx({id:'romaria',label:'Romaria lotada',icon:'⛪',days:20,kind:'good',mods:{santuario:2}});G.cult=clamp(G.cult+12);addPress(60)}},
+   {t:'Romaria organizada',cost:()=>90,sub:()=>'Santuário ×1,6 por 20 dias e Cultura +10. Fluxo +20.',run(){addFx({id:'romaria',label:'Romaria organizada',icon:'⛪',days:20,kind:'good',mods:{santuario:1.6}});G.cult=clamp(G.cult+10);addPress(20)}},
+   {t:'Romaria simples',cost:()=>0,sub:()=>'Santuário ×1,2 por 20 dias e Cultura +4. Fluxo +5.',run(){addFx({id:'romaria',label:'Romaria simples',icon:'⛪',days:20,kind:'good',mods:{santuario:1.2}});G.cult=clamp(G.cult+4);addPress(5)}}
+  ]},
+ pau:{npc:'damiao',tag:'Cultura e Fé',title:'Festa do Pau da Bandeira',sched:true,
+  text:'Junho chegou: fitas, tambores e o tronco que atravessa a cidade. A festa aquece a Feira e fortalece a identidade, mas custa dinheiro.',
+  ch:[
+   {t:'Grande festival',cost:()=>90,sub:()=>'Cultura +25 e Feira ×1,5 por 15 dias. Fluxo +10.',run(){G.cult=clamp(G.cult+25);addFx({id:'festival',label:'Festival junino',icon:'🎉',days:15,kind:'good',mods:{feira:1.5}});addPress(10)}},
+   {t:'Celebração modesta',cost:()=>30,sub:()=>'Cultura +10.',run(){G.cult=clamp(G.cult+10)}}
+  ]},
+ seca:{npc:'arari',tag:'Seca sazonal',title:'A estiagem apertou',w:3,
+  text:'Faz semanas que não chove. A produção rural encolhe, os insumos encarecem e a vazão das nascentes cai.',
+  ok:()=>month()>=6&&G.water<75,
+  ch:[
+   {t:'Cisternas e carros-pipa',cost:()=>110,sub:()=>'Água +10 e seca branda por 12 dias.',run(){G.water=clamp(G.water+10);addFx({id:'seca',label:'Seca branda',icon:'🌵',days:12,kind:'bad',mods:{feira:.85,engenho:.85},drain:{water:.25}})}},
+   {t:'Aguentar a estiagem',cost:()=>0,sub:()=>'Feira e Engenho −30% e a água cai mais rápido por 30 dias.',run(){addFx({id:'seca',label:'Seca',icon:'🌵',days:30,kind:'bad',mods:{feira:.7,engenho:.7},drain:{water:.5}})}}
+  ]},
+ mineradora:{npc:'joca',tag:'Desequilíbrio econômico',title:'Mineradora faz proposta tentadora',w:3,
+  text:'Uma empresa oferece um contrato à vista para ampliar a extração. O caixa agradece. A Chapada e a comunidade, nem tanto.',
+  ok:()=>G.coins>=500&&L('pedreira')>=2,
+  ch:[
+   {t:'Aceitar o contrato',cost:()=>0,sub:()=>'+300 moedas agora, Sustentabilidade −18 e Cultura −10.',run(){gain(300);G.sust=clamp(G.sust-18);G.cult=clamp(G.cult-10)}},
+   {t:'Recusar e valorizar o geoturismo',cost:()=>0,sub:()=>'Cultura +5 e Sustentabilidade +3.',run(){G.cult=clamp(G.cult+5);G.sust=clamp(G.sust+3)}}
+  ]},
+ chuva:{npc:'arari',tag:'Boa notícia',title:'Chuva boa na Chapada',good:true,w:2,
+  text:'A quadra chuvosa trouxe água para as nascentes. É a hora de guardar para a estiagem.',
+  ok:()=>rainy()&&G.water<85,
+  ch:[{t:'Comemorar a chuva',cost:()=>0,sub:()=>'Água +25 e Cultura +3.',run(){G.water=clamp(G.water+25);G.cult=clamp(G.cult+3)}}]},
+ turistas:{npc:'bento',tag:'Geoturismo',title:'Caravana de escolas no sítio de fósseis',good:true,w:1,
+  text:'Estudantes de toda a região vêm ver os fósseis do Araripe. A visita rende e ensina.',
+  ok:()=>G.sust>=40,
+  ch:[{t:'Receber a caravana',cost:()=>0,sub:()=>'+60 moedas e Cultura +4.',run(){gain(60);G.cult=clamp(G.cult+4)}}]},
+ protesto:{npc:'romualdo',tag:'Desequilíbrio',title:'Moradores cobram melhorias',w:5,
+  text:'A cidade cresceu, mas o povo não sente. Sem Cultura e Sustentabilidade, a satisfação cai e o crescimento trava.',
+  ok:()=>sat()<40,
+  ch:[
+   {t:'Reinvestir na cidade',cost:()=>100,sub:()=>'Cultura +15 e Sustentabilidade +10.',run(){G.cult=clamp(G.cult+15);G.sust=clamp(G.sust+10)}},
+   {t:'Adiar a conversa',cost:()=>0,sub:()=>'Cultura −6.',run(){G.cult=clamp(G.cult-6)}}
+  ]}
+};
+function showEvent(id){
+ const e=EV[id];curEv=id;modalOpen=true;G.lastEv=G.day;G.evCd[id]=G.day+120;
+ $('#modal').innerHTML=`<div class="ev" role="dialog" aria-label="${e.title}"><img src="${imgSrc(e.npc)}" alt=""><div><span class="tag ${e.good?'good':''}">${e.tag}</span><h2>${e.title}</h2><p>${e.text}</p><div class="opts" id="opts"></div></div></div>`;
+ const o=$('#opts');
+ e.ch.forEach((c,i)=>{const cost=c.cost();const b=document.createElement('button');b.className='opt';b.dataset.i=i;
+  b.innerHTML=`<b><span>${c.t}</span><span>${cost?cost+' moedas':'grátis'}</span></b><span>${c.sub()}</span>`;
+  if(cost>G.coins)b.disabled=true;o.appendChild(b)});
+ $('#modal').classList.add('open');
+}
+function pickChoice(i){
+ if(!curEv)return;const e=EV[curEv],c=e.ch[i];const cost=c.cost();if(cost>G.coins)return;
+ const btn=$('#opts .opt[data-i="'+i+'"]');if(btn)btn.classList.add('pick');
+ G.coins-=cost;c.run();G.decisions++;
+ const t=c.t;curEv=null;modalOpen=false;
+ setTimeout(()=>{$('#modal').classList.remove('open');$('#modal').innerHTML='';toast(e.title+': '+t);render()},presenting?650:250);
+}
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled&&!presenting)pickChoice(+b.dataset.i)});
+
+/* ---------- ações ---------- */
+function collect(bid){const b=G.b[bid],a=Math.floor(b.stock);if(a<1)return;b.stock-=a;gain(a);floatAt(bid,'+'+fmt(a));render()}
+function upgrade(bid){if(L(bid)>=MAXL)return;if(blocked()){toast('Moradores insatisfeitos: melhorias bloqueadas. Recupere Cultura e Sustentabilidade.');return}
+ const c=upCost(bid);if(G.coins<c){toast('Faltam '+fmt(c-G.coins)+' moedas.');return}
+ G.coins-=c;G.b[bid].lvl++;floatAt(bid,'Nível '+L(bid)+'!');const el=$('#b-'+bid);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+ drawerBuild();render();if(!presenting&&winCheck()){endGame(true)}}
+function hire(id){const c=CHI[id];if(has(id)||G.coins<c.cost)return;G.coins-=c.cost;G.team[id]={cd:0};say(id,'Contem comigo em Karirópolis!');drawerBuild();render()}
+function useAbility(id){const c=CHI[id],t=G.team[id];if(!t||t.cd>0||G.coins<c.act.cost)return;G.coins-=c.act.cost;c.act.run();t.cd=c.act.cd;say(id,c.act.say,c.act.name);render()}
+let sayT=null;
+function say(id,tx,tag){$('#say-img').src=imgSrc(id==='soldadinho'?'soldadinho':id);$('#say-nm').textContent=tag||CHI[id].name;$('#say-tx').textContent=tx;const s=$('#say');s.classList.remove('show');void s.offsetWidth;s.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('show'),presenting?3200:2400)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4000);while($('#toast').children.length>3)$('#toast').firstChild.remove()}
+function floatAt(bid,txt){const B=BLD[bid],d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=(B.x+B.w*.35)+'px';d.style.top=(B.y+10)+'px';$('#game').appendChild(d);setTimeout(()=>d.remove(),1400)}
+
+/* ---------- construção do DOM ---------- */
+function buildStage(){
+ const wrap=$('#buildings');
+ BIDS.forEach(b=>{const B=BLD[b],h=Math.round(B.w*B.r);const d=document.createElement('div');d.className='bld';d.id='b-'+b;d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',B.name);
+  d.style.cssText=`left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${h}px;z-index:${B.y+h}`;
+  d.innerHTML=`<img src="${imgSrc(b==='santuario'?'santuario':b)}" alt="${B.name}"><div class="bubble" id="bb-${b}"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff3d3" stroke="#2b1f3f" stroke-width="2.4"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#2b1f3f" font-family="Baloo 2,sans-serif">K</text></svg><span></span></div><div class="badge" id="bd-${b}"></div><div class="plate"><div>${B.name}</div><i id="pp-${b}"></i></div>`;
+  wrap.appendChild(d);
+  d.addEventListener('click',e=>{if(e.target.closest('.bubble')){collect(b);return}openDrawer({k:'b',id:b})});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter')openDrawer({k:'b',id:b})});
+ });
+ /* fumaça e poeira */
+ const eg=$('#b-engenho');for(let i=0;i<3;i++){const s=document.createElement('i');s.className='smoke';s.style.cssText=`left:${105+i*6}px;top:${8}px;animation-delay:${i*1.05}s`;eg.appendChild(s)}
+ const pd=$('#b-pedreira');for(let i=0;i<3;i++){const s=document.createElement('i');s.className='dust';s.style.cssText=`left:${130+i*40}px;top:${150+i*12}px;animation-delay:${i*.9}s`;pd.appendChild(s)}
+ /* árvores da chapada e decoração */
+ let t='';const sd=n=>{let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+ for(let x=-10;x<1300;x+=26){const edge=x<130?200-(130-x)*.3:x>1170?180+(x-1170)*.3:162;const y=edge+sd(x)*38+10,r=13+sd(x+9)*9;const c=['#2f8f46','#3ba054','#278040'][Math.floor(sd(x+3)*3)];t+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#2b1f3f" stroke-width="3"/>`}
+ $('#mesaTrees').innerHTML=t;
+ let d='';const cact=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#2b1f3f" stroke-width="3" fill="#3ea05a"><rect x="-7" y="-50" width="14" height="50" rx="7"/><path d="M-7-26h-10a6 6 0 0 1-6-6v-14a6 6 0 0 1 12 0v8h4z"/><path d="M7-34h10a6 6 0 0 0 6-6v-10a6 6 0 0 0-12 0v4h-4z"/></g>`;
+ [[330,640,1],[1180,640,1.1],[470,676,.8],[1000,620,.9],[130,640,.9]].forEach(a=>d+=cact(...a));
+ const bush=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3a9a4d" stroke="#2b1f3f" stroke-width="3"/><circle cx="${x+r*.8}" cy="${y+r*.3}" r="${r*.7}" fill="#46ad5a" stroke="#2b1f3f" stroke-width="3"/>`;
+ [[480,380,14],[880,470,12],[250,600,16],[820,590,13],[60,520,12],[1230,580,15]].forEach(a=>d+=bush(...a));
+ for(let i=0;i<26;i++){const x=20+sd(i*3.3)*1240,y=330+sd(i*7.7)*380;d+=`<circle cx="${x}" cy="${y}" r="3" fill="${['#fff','#ffd84a','#ff8fb1'][i%3]}"/>`}
+ $('#decor').innerHTML=d;
+ /* dock */
+ const dk=$('#dock');CH.forEach(c=>{const d=document.createElement('div');d.className='dock-card';d.id='dk-'+c.id;d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label',c.name);
+  d.innerHTML=`<div class="cdbar"><span></span></div><img src="${imgSrc(c.id)}" alt=""><div class="nm">${c.short}</div><div class="st"></div>`;
+  d.addEventListener('click',()=>openDrawer({k:'c',id:c.id}));d.addEventListener('keydown',e=>{if(e.key==='Enter')openDrawer({k:'c',id:c.id})});dk.appendChild(d)});
+ /* tela inicial e capa */
+ $('#strip').innerHTML=['romualdo','quiteria','joca','vitorino','capitao','tonho','boi','arari','damiao','bento','lourival','chico'].map(n=>`<img src="${imgSrc(n)}" alt="">`).join('');
+ $('#gal').innerHTML=CH.map((c,i)=>`<img src="${imgSrc(c.id)}" alt="${c.name}" style="animation-delay:${-i*.3}s">`).join('');
+}
+
+/* ---------- render ---------- */
+function render(){
+ const m=month();
+ $('#date').textContent=MONTHS[m]+' · Ano '+(Math.floor(G.day/360)+1)+' · dia '+(G.day%30+1);
+ G.rate=BIDS.reduce((a,b)=>a+income(b),0);$('#v-coins').textContent=fmt(G.coins);const r=$('#v-rate');r.textContent='+'+fmt(G.rate)+'/dia';
+ [['sust',G.sust],['cult',G.cult],['water',G.water]].forEach(([k,v])=>{$('#v-'+k).textContent=Math.round(v)+'%';$('#f-'+k).style.width=v+'%';$('#c-'+k).classList.toggle('low',v<20)});
+ BIDS.forEach(b=>{const el=$('#b-'+b),st=Math.floor(G.b[b].stock),bb=$('#bb-'+b);
+  bb.classList.toggle('show',st>=6);bb.querySelector('span').textContent=fmt(st);
+  $('#pp-'+b).innerHTML=Array.from({length:MAXL},(_,i)=>`<b class="${i<L(b)?'on':''}"></b>`).join('');
+  const bd=$('#bd-'+b);let msg='';
+  if(b==='engenho'&&income('engenho')===0)msg='Parado';
+  bd.textContent=msg;bd.classList.toggle('show',!!msg)});
+ document.querySelector('.smoke')&&$$('.smoke').forEach(s=>s.classList.toggle('off',income('engenho')===0));
+ /* nascentes */
+ const w=G.water;[['#fall1',216,30],['#fall2',632,30],['#fall3',1048,30]].forEach(([s,x,c])=>{const e=$(s),wd=4+w/100*24;e.style.width=wd+'px';e.style.left=(x+(30-wd)/2)+'px';e.style.opacity=w<8?0:.35+w/100*.65});
+ $('#dry').style.opacity=clamp((45-G.water)/45,0,1)*.55+(G.fx.some(f=>f.id==='seca')?.15:0);
+ $('#alarm').classList.toggle('on',G.sust<20||G.cult<20);
+ /* meta */
+ const sl=sumLvl();$('#goal').innerHTML=`<h4>Meta da cidade</h4>Nível total <b>${sl}/${WIN_LVL}</b> com Sustentabilidade e Cultura em 40% ou mais e moradores satisfeitos.<div class="gbar"><span style="width:${Math.min(100,sl/WIN_LVL*100)}%"></span></div>`;
+ /* chips */
+ const ch=[];
+ if(blocked())ch.push(['bad','😠','Moradores insatisfeitos','melhorias bloqueadas']);
+ if(G.garg)ch.push(['bad','🚧','Gargalo logístico','Feira e Santuário −30%']);
+ else if(G.press>=40)ch.push(['info','🚶','Fluxo alto',Math.round(G.press)+'%']);
+ if(b_stop())ch.push(['bad','⛔','Engenho parado','sem água']);
+ G.fx.forEach(f=>f.id!=='engenho_parado'&&ch.push([f.kind,f.icon,f.label,f.days+'d']));
+ ch.push([rainy()?'good':'info',rainy()?'🌧️':'☀️',rainy()?'Quadra chuvosa':'Estiagem',rainy()?'água volta':'água volta pouco']);
+ if(G.sust<20)ch.push(['bad','🐦','Soldadinho em risco','Sustentabilidade crítica']);
+ if(G.cult<20)ch.push(['bad','🥁','Cultura em risco','Cultura e Fé crítica']);
+ $('#chips').innerHTML=ch.slice(0,7).map(c=>`<div class="chip ${c[0]}"><span>${c[1]}</span>${c[2]} <small>${c[3]}</small></div>`).join('');
+ /* dock */
+ CH.forEach(c=>{const el=$('#dk-'+c.id),t=G.team[c.id],st=el.querySelector('.st');
+  el.classList.toggle('hired',!!t);el.classList.toggle('sel',!!drawerSel&&drawerSel.k==='c'&&drawerSel.id===c.id);
+  const ready=t&&t.cd<=0&&G.coins>=c.act.cost;el.classList.toggle('ready',!!ready);el.classList.toggle('cool',!!t&&t.cd>0);
+  if(!t)st.textContent=c.cost+' 🪙';else if(t.cd>0){st.textContent=t.cd+' dias';el.querySelector('.cdbar span').style.width=(100-t.cd/c.act.cd*100)+'%'}else st.textContent=ready?'Pronto!':'Sem moedas'});
+ $('#b-pause').textContent=G.paused?'Continuar':'Pausar';$('#b-pause').classList.toggle('on',G.paused);
+ $$('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===G.speed));
+ drawerUpdate();
+}
+const b_stop=()=>income('engenho')===0&&started;
+
+/* ---------- gaveta ---------- */
+function openDrawer(s){drawerSel=s;drawerBuild();render()}
+function closeDrawer(){drawerSel=null;$('#drawer').classList.remove('open');render()}
+function drawerBuild(){
+ const d=$('#drawer');if(!drawerSel){d.classList.remove('open');return}
+ d.classList.add('open');
+ if(drawerSel.k==='b'){const B=BLD[drawerSel.id];
+  d.innerHTML=`<button class="dr-x" data-act="close" aria-label="Fechar">×</button><div class="dr-head"><img src="${imgSrc(drawerSel.id)}" alt=""><div><h3>${B.name}</h3><p>${B.sub}</p></div></div>
+  <div class="stat"><span>Nível</span><b id="dr-lvl"></b></div><div class="stat"><span>Produção</span><b id="dr-inc"></b></div><div class="stat"><span>Estoque</span><b id="dr-stock"></b></div>
+  <p class="dr-note">${B.desc}</p><p class="dr-note" id="dr-why"></p><div class="dr-warn" id="dr-warn" style="display:none"></div>
+  <div class="dr-act"><button class="btn" data-act="collect" id="dr-collect">Coletar</button><button class="btn pri" data-act="up" id="dr-up">Melhorar</button></div>`;
+ }else{const c=CHI[drawerSel.id];
+  d.innerHTML=`<button class="dr-x" data-act="close" aria-label="Fechar">×</button><div class="dr-head"><img src="${imgSrc(c.id)}" alt=""><div><h3>${c.name}</h3><p>${c.role}</p></div></div>
+  <p class="dr-note"><span class="dr-tag">Passiva</span>${c.passive}</p><p class="dr-note"><span class="dr-tag">Habilidade</span><strong>${c.act.name}.</strong> ${c.act.text}</p>
+  <div class="stat"><span>Contratação</span><b>${c.cost} moedas</b></div><div class="stat"><span>Habilidade</span><b>${c.act.cost?c.act.cost+' moedas · ':''}recarga ${c.act.cd} dias</b></div>
+  <div class="dr-act"><button class="btn pri" data-act="char" id="dr-char"></button></div>`;
+ }
+}
+function drawerUpdate(){
+ if(!drawerSel)return;
+ if(drawerSel.k==='b'){const b=drawerSel.id;if(!$('#dr-lvl'))return;
+  $('#dr-lvl').textContent=L(b)+' de '+MAXL;$('#dr-inc').textContent='+'+(Math.round(income(b)*10)/10).toLocaleString('pt-BR')+' por dia';$('#dr-stock').textContent=fmt(G.b[b].stock)+' moedas';
+  const why={santuario:'Hoje: Cultura e Fé em '+Math.round(G.cult)+'% muda o ganho em ×'+(.6+.8*G.cult/100).toFixed(2).replace('.',',')+'.',feira:'Hoje: Cultura e Fé em '+Math.round(G.cult)+'% muda o ganho em ×'+(.6+.8*G.cult/100).toFixed(2).replace('.',',')+'.',engenho:G.water<15?'Sem água suficiente, o Engenho está parado.':'Hoje: água em '+Math.round(G.water)+'% muda o ganho em ×'+(.6+.4*G.water/100).toFixed(2).replace('.',',')+'.',pedreira:'Peso na Sustentabilidade: −'+(.32*L(b)*P('mining')*fxm('pedreira')).toFixed(2).replace('.',',')+' ao dia.'};
+  $('#dr-why').textContent=why[b];
+  const w=$('#dr-warn');if(blocked()){w.style.display='block';w.textContent='Moradores insatisfeitos: melhorias bloqueadas até a satisfação voltar a 35%.'}else w.style.display='none';
+  const c=upCost(b),up=$('#dr-up');up.textContent=L(b)>=MAXL?'Nível máximo':'Melhorar · '+fmt(c);up.disabled=L(b)>=MAXL||blocked()||G.coins<c;
+  const co=$('#dr-collect');co.textContent='Coletar '+fmt(G.b[b].stock);co.disabled=G.b[b].stock<1;
+ }else{const c=CHI[drawerSel.id],t=G.team[c.id],bt=$('#dr-char');if(!bt)return;
+  if(!t){bt.textContent='Contratar · '+c.cost;bt.disabled=G.coins<c.cost}
+  else if(t.cd>0){bt.textContent='Recarga: '+t.cd+' dias';bt.disabled=true}
+  else{bt.textContent='Usar '+c.act.name+(c.act.cost?' · '+c.act.cost:'');bt.disabled=G.coins<c.act.cost}}
+}
+function drawerAct(a){
+ if(a==='close')return closeDrawer();
+ if(!drawerSel)return;
+ if(a==='collect')collect(drawerSel.id);else if(a==='up')upgrade(drawerSel.id);
+ else if(a==='char'){const t=G.team[drawerSel.id];if(!t)hire(drawerSel.id);else useAbility(drawerSel.id)}
+}
+$('#drawer').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled){e.preventDefault();b.dataset.fired='1';drawerAct(b.dataset.act)}});
+$('#drawer').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&e.detail===0)drawerAct(b.dataset.act)});
+
+/* ---------- fim de jogo ---------- */
+function endGame(win){
+ ended=true;const e=$('#end');
+ const why=win?'Karirópolis virou referência do Cariri: caixa cheio, nascentes vivas e cultura forte.':(G.sust<=0?'A Sustentabilidade chegou a zero. As nascentes secaram e o Soldadinho-do-Araripe desapareceu da Chapada.':'A Cultura e Fé chegou a zero. A cidade perdeu a alma e o povo foi embora.');
+ e.innerHTML=`<div class="endcard"><img src="${imgSrc(win?'romualdo':'arari')}" alt=""><div><h2>${win?'Karirópolis Próspera!':'Fim de jogo'}</h2><p>${why}</p>
+ <div class="sc"><div>Tempo<b>${Math.floor(G.day/360)}a ${Math.floor(G.day%360/30)}m</b></div><div>Moedas ganhas<b>${fmt(G.earned)}</b></div><div>Nível total<b>${sumLvl()}</b></div><div>Sustentabilidade<b>${Math.round(G.sust)}%</b></div><div>Cultura e Fé<b>${Math.round(G.cult)}%</b></div><div>Decisões<b>${G.decisions}</b></div></div>
+ <div style="display:flex;gap:10px">${presenting?'<button class="btn pri" id="b-end-back">Voltar à apresentação</button>':'<button class="btn pri" id="b-again">Jogar de novo</button>'}</div></div></div>`;
+ e.classList.add('open');
+ const a=$('#b-again'),bk=$('#b-end-back');
+ if(a)a.onclick=()=>{e.classList.remove('open');newGame()};
+ if(bk)bk.onclick=()=>{e.classList.remove('open');ended=false;sceneGo(SI)};
+}
+function newGame(){G=BASE();ended=false;modalOpen=false;curEv=null;closeDrawer();$('#modal').classList.remove('open');started=true;render();toast('Clique nas moedas sobre as construções para coletar.');setTimeout(()=>toast('Contrate gestores no rodapé para ganhar bônus e resolver crises.'),4200)}
+
+/* ---------- loop ---------- */
+let timer=null;
+const running=()=>started&&!G.paused&&!modalOpen&&!ended&&!presenting;
+function loop(){const r=running();if(r)tick();timer=setTimeout(loop,r?1000/G.speed:150)}
+
+/* ---------- controles ---------- */
+$('#b-pause').onclick=()=>{G.paused=!G.paused;render()};
+$$('[data-sp]').forEach(b=>b.onclick=()=>{G.speed=+b.dataset.sp;G.paused=false;render()});
+$('#b-start').onclick=()=>{$('#title').classList.remove('open');newGame()};
+$('#b-continue').onclick=()=>{$('#title').classList.remove('open');G.paused=false;render()};
+$('#b-back').onclick=()=>{G.paused=true;closeDrawer();$('#b-continue').style.display=(started&&!ended)?'':'none';$('#title').classList.add('open');render()};
+let rsT=null;$('#b-restart').onclick=function(){const b=this;if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar?';rsT=setTimeout(()=>{delete b.dataset.c;b.textContent='Reiniciar'},3000);return}clearTimeout(rsT);delete b.dataset.c;b.textContent='Reiniciar';newGame()};
+$('#b-tour').onclick=()=>{$('#title').classList.remove('open');startPres()};
+$('#b-pres').onclick=()=>startPres();
+document.addEventListener('keydown',e=>{
+ if(presenting){if(e.key==='ArrowRight')sceneGo(SI+1);else if(e.key===' '){e.preventDefault();$('#p-pause').click()}else if(e.key==='ArrowLeft')sceneGo(SI-1);else if(e.key==='Escape')endPres();return}
+ if(modalOpen&&/^[1-3]$/.test(e.key))pickChoice(+e.key-1);
+ if(e.key==='p'||e.key==='P'){G.paused=!G.paused;render()}
+ if(e.key==='Escape')closeDrawer();
+});
+
+/* ---------- escala ---------- */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#game').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+
+/* ---------- narração por voz ---------- */
+const VO=[
+ 'Karirópolis é um jogo de simulação e gestão econômica inspirado no Cariri cearense. Você administra uma cidade aos pés da Chapada do Araripe, com a ajuda de doze personagens da cultura regional. Vamos conhecer o jogo, cena por cena.',
+ 'Esta é Karirópolis, aos pés da Chapada do Araripe. A cidade começa com quatro blocos: o Santuário, que atrai romeiros; a Feira e o Centro de Artesanato; o Engenho de Rapadura; e a Pedreira, com o sítio paleontológico. Cada bloco gera moedas de um jeito e cobra um preço diferente da natureza e da cultura.',
+ 'No topo ficam os quatro indicadores. As moedas pagam obras e gestores. A Sustentabilidade protege as nascentes e o Soldadinho-do-Araripe. A Cultura e Fé multiplica o lucro do comércio. E a Água mantém o engenho funcionando. Se a Sustentabilidade ou a Cultura chegarem a zero, o jogador perde.',
+ 'O jogo é simples de começar. Cada construção acumula moedas no estoque, e um clique na bolha coleta o ganho. Depois, é possível melhorar o prédio: ele rende mais, mas pesa mais sobre os recursos. A Pedreira, por exemplo, enche o caixa rápido, mas cobra da Sustentabilidade.',
+ 'Os gestores são os personagens da região. Cada um tem um bônus permanente e uma habilidade com tempo de recarga. Seu Joca deixa as melhorias mais baratas, Dona Quitéria turbina a feira e o Mestre Romualdo atrai ainda mais romeiros. Contratar custa moedas, então é preciso escolher bem.',
+ 'Primeira crise: o risco ambiental. Mineração demais derruba a Sustentabilidade e seca as nascentes, e o engenho para de produzir. A solução é acionar o Capitão Penacho Rubro e o Guardião Arari, que protegem a mata e as nascentes. Com eles contratados, a resposta não custa nada.',
+ 'Segunda crise: a superlotação. A Romaria de Setembro traz muito dinheiro, mas lota ruas e hospedagem. Receber todo mundo no improviso gera um gargalo logístico, e a Feira e o Santuário perdem rendimento. Tonho Tronco-Forte organiza um mutirão de obras, e Vitorino Asa-Rápida abre rotas, para aliviar o fluxo.',
+ 'Terceira crise: a seca sazonal. No segundo semestre a chuva some, a água cai e a produção rural encolhe. O jogador pode investir em cisternas ou aguentar a estiagem, mas o preço aumenta. Arari reduz o impacto da seca e repõe as nascentes.',
+ 'Aqui está o desequilíbrio. Aceitar o contrato da mineradora enche o caixa, mas esvazia a Cultura e a Sustentabilidade. Com os moradores insatisfeitos, as melhorias ficam bloqueadas e a produção cai. A cidade só cresce quando os quatro indicadores crescem juntos.',
+ 'O objetivo é a prosperidade sustentável: chegar ao nível total quatorze, mantendo Sustentabilidade e Cultura acima de quarenta por cento, com a população satisfeita. Lucro sem equilíbrio não fecha a conta.',
+ 'Para os próximos passos, vêm novas construções, um mapa expansível, mais crises encadeadas e um relatório final de decisões para debate em sala. Obrigado por conhecer Karirópolis.'
+];
+const SS=window.speechSynthesis;let VOICE=!!SS,AUTO=true,vObj=null,vTok=0,vMale=false;
+function pickVoice(){if(!SS)return;const vs=SS.getVoices(),pt=vs.filter(v=>/^pt/i.test(v.lang)),br=pt.filter(v=>/^pt[-_]BR/i.test(v.lang));
+ const male=/(antonio|antônio|daniel|felipe|ricardo|thiago|donato|jorge|male|masculin)/i;
+ let m=br.find(v=>male.test(v.name))||pt.find(v=>male.test(v.name));
+ vMale=!!m;vObj=m||br.find(v=>!/(francisca|luciana|maria|fernanda|female|feminin)/i.test(v.name))||br[0]||pt[0]||null}
+if(SS){pickVoice();SS.onvoiceschanged=pickVoice}else{['#p-voice','#p-auto'].forEach(x=>{const e=$(x);if(e)e.style.display='none'})}
+function stopSpeak(){vTok++;try{SS&&SS.cancel()}catch(e){}}
+function afterScene(){if(AUTO&&presenting&&SI<SCENES.length-1)later(1500,()=>sceneGo(SI+1))}
+function advance(tok){if(tok!==vTok)return;vTok++;afterScene()}
+function speak(txt){stopSpeak();if(!txt)return;const tok=vTok;
+ if(VOICE&&SS){try{SS.resume();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(vObj)u.voice=vObj;u.rate=1;u.pitch=vMale?1:.7;u.onend=()=>advance(tok);u.onerror=()=>{};SS.speak(u);if(AUTO)later(txt.length*95+6000,()=>advance(tok));return}catch(e){}}
+ if(AUTO)later(Math.max(6000,txt.length*65),()=>advance(tok))}
+function setBtn(id,on){const b=$(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+$('#p-voice').onclick=()=>{VOICE=!VOICE;setBtn('#p-voice',VOICE);if(VOICE)speak(VO[SI]);else stopSpeak()};
+$('#p-auto').onclick=()=>{AUTO=!AUTO;setBtn('#p-auto',AUTO);if(AUTO&&!VOICE)speak(VO[SI])};
+
+/* ---------- apresentação ---------- */
+let SI=0,PT=[];let pPaused=false;
+const later=(ms,fn)=>{const w=()=>{if(pPaused){PT.push(setTimeout(w,250));return}fn()};PT.push(setTimeout(w,ms))};
+function clearPT(){PT.forEach(clearTimeout);PT=[];clearInterval(FF)}
+let FF=null;function fastForward(n,ms){let i=0;clearInterval(FF);FF=setInterval(()=>{if(pPaused)return;if(i++>=n||ended){clearInterval(FF);return}G.noEvents=true;const keep=modalOpen;modalOpen=false;tick();modalOpen=keep},ms)}
+function spot(sel){$$('.spot').forEach(e=>e.classList.remove('spot'));(sel||[]).forEach(s=>$$(s).forEach(e=>e.classList.add('spot')))}
+function preset(o){clearPT();$('#toast').innerHTML='';$('#end').classList.remove('open');$('#road').classList.remove('open');ended=false;modalOpen=false;curEv=null;$('#modal').classList.remove('open');$('#modal').innerHTML='';
+ const b=BASE();G=Object.assign(b,o||{});G.b=Object.assign(b.b,(o&&o.b)||{});G.noEvents=true;G.paused=true;G.speed=1;
+ for(const k in (o&&o.team)||{})G.team[k]={cd:o.team[k]};
+ drawerSel=null;$('#drawer').classList.remove('open');$('#say').classList.remove('show');started=true;render()}
+const Lv=(a,b,c,d)=>({santuario:{lvl:a,stock:0},feira:{lvl:b,stock:0},engenho:{lvl:c,stock:0},pedreira:{lvl:d,stock:0}});
+const SCENES=[
+ {cover:true},
+ {t:'A cidade aos pés da Chapada',p:'Karirópolis nasce com quatro blocos: Santuário, Feira e Artesanato, Engenho de Rapadura e Pedreira com sítio paleontológico. Cada um alimenta o caixa de um jeito e cobra um preço diferente da cidade.',
+  s(){preset({});spot(['#b-santuario','#b-feira','#b-engenho','#b-pedreira']);later(500,()=>say('soldadinho','Bem-vindo à Chapada do Araripe!','Soldadinho-do-Araripe'))}},
+ {t:'Quatro indicadores no topo',p:'Moedas pagam obras e gestores. Sustentabilidade protege a fauna. Cultura e Fé multiplica o comércio. Água mantém Engenho e feira funcionando. Se Sustentabilidade ou Cultura chegarem a zero, a cidade perde.',
+  s(){preset({coins:480,sust:62,cult:44,water:58});spot(['.hud-card']);later(1200,()=>{G.sust=48;render()});later(2400,()=>{G.cult=31;render()})}},
+ {t:'Coletar e investir',p:'Cada construção acumula moedas no estoque. Um clique na bolha coleta o ganho. Depois a gaveta mostra a produção e o custo da melhoria, que aumenta o rendimento e o peso sobre os recursos.',
+  s(){preset({coins:900,b:Lv(1,1,1,1)});BIDS.forEach(b=>G.b[b].stock=BIDS.indexOf(b)*18+34);render();
+   later(1200,()=>collect('santuario'));later(2000,()=>collect('feira'));later(2800,()=>collect('engenho'));later(3600,()=>collect('pedreira'));
+   later(4800,()=>openDrawer({k:'b',id:'pedreira'}));later(6600,()=>upgrade('pedreira'));spot(['#b-pedreira'])}},
+ {t:'Gestores com bônus e habilidades',p:'Cada personagem tem um bônus passivo e uma habilidade com recarga. Contratar custa moedas, mas Seu Joca barateia obras, Dona Quitéria turbina a feira e Mestre Romualdo atrai romeiros.',
+  s(){preset({coins:900});spot(['#dock']);later(900,()=>openDrawer({k:'c',id:'joca'}));later(2000,()=>hire('joca'));later(3600,()=>{openDrawer({k:'c',id:'quiteria'})});later(4400,()=>hire('quiteria'));later(6000,()=>{openDrawer({k:'c',id:'romualdo'})});later(6800,()=>hire('romualdo'))}},
+ {t:'Crise 1: risco ambiental',p:'Mineração demais derruba a Sustentabilidade e seca as nascentes. Sem resposta, o Engenho para. Com Capitão Penacho Rubro e Arari contratados, a solução não custa nada.',
+  s(){preset({coins:600,sust:28,water:24,b:Lv(2,2,3,4),team:{capitao:0,arari:0}});spot(['#c-sust','#c-water']);later(600,()=>showEvent('ambiental'));later(5200,()=>{const o=$('#opts .opt[data-i="0"]');o&&o.classList.add('pick');later(700,()=>pickChoice(0))});later(7000,()=>say('capitao','Operação Chapada em andamento!'))}},
+ {t:'Crise 2: romaria e superlotação',p:'A Romaria de Setembro rende muito, mas lota ruas e hospedagem. Receber no improviso gera gargalo logístico. Tonho Tronco-Forte e Vitorino Asa-Rápida aliviam o fluxo.',
+  s(){preset({day:240,coins:500,sust:60,cult:55,water:55,press:25,b:Lv(3,2,2,2),team:{tonho:0}});spot(['#b-santuario']);later(600,()=>showEvent('romaria'));later(5200,()=>pickChoice(0));later(7800,()=>{spot(['#dk-tonho']);useAbility('tonho')})}},
+ {t:'Crise 3: seca sazonal',p:'No segundo semestre a chuva some. Água cai, a produção rural encolhe e os insumos encarecem. Dá para pagar cisternas ou aguentar, e Arari reduz o impacto e repõe as nascentes.',
+  s(){preset({day:270,coins:400,sust:58,cult:50,water:46,b:Lv(2,3,3,1),team:{arari:0}});spot(['#c-water','#b-engenho']);later(600,()=>showEvent('seca'));later(5200,()=>pickChoice(1));later(6400,()=>fastForward(14,260));later(10200,()=>{spot(['#dk-arari']);useAbility('arari')})}},
+ {t:'Desequilíbrio: lucro rápido demais',p:'Aceitar a mineradora enche o caixa e esvazia Cultura e Sustentabilidade. Com os moradores insatisfeitos, melhorias travam e a produção cai 25%. A cidade só cresce se os quatro indicadores crescem juntos.',
+  s(){preset({coins:700,sust:38,cult:32,water:60,b:Lv(2,2,2,4)});spot(['#c-cult','#c-sust']);later(600,()=>showEvent('mineradora'));later(5200,()=>pickChoice(0));later(7600,()=>{openDrawer({k:'b',id:'pedreira'});spot(['#drawer','#chips'])})}},
+ {t:'Objetivo: prosperidade sustentável',p:'Para vencer, a cidade precisa chegar ao nível total 14 mantendo Sustentabilidade e Cultura em 40% ou mais, com moradores satisfeitos. Lucro sem equilíbrio não fecha a conta.',
+  s(){preset({coins:2200,sust:62,cult:58,water:64,b:Lv(4,3,3,3)});spot(['#goal']);later(2600,()=>{G.b.pedreira.lvl=4;render()});later(3800,()=>{G.noEvents=true;endGame(true)})}},
+ {t:'Próximos passos',p:'',road:true,s(){preset({});spot([]);$('#road').classList.add('open')}}
+];
+function buildRoad(){
+ $('#road').innerHTML=`<div class="endcard"><div><h2>Próximos passos para Karirópolis</h2><p>Esta é a base jogável. O que vem depois:</p><ul>
+ <li>Mais construções: pousada, escola técnica, usina solar, cooperativa de artesãos e armazém de rapadura.</li>
+ <li>Mapa expansível em que o jogador escolhe onde construir e vê o efeito das obras nos indicadores.</li>
+ <li>Mais crises e cadeias de causa e efeito: queimadas, êxodo rural, inflação de insumos, festivais concorrentes.</li>
+ <li>Relatório final de decisões para debate em sala, ligando cada escolha a custos de transação e instituições.</li>
+ <li>Níveis por cidade (Crato, Juazeiro do Norte e Barbalha), com metas e personagens próprios.</li>
+ <li>Salvar partida, ranking e modo turma.</li></ul><div style="display:flex;gap:10px"><button class="btn pri" id="b-road-play">Jogar agora</button><button class="btn" id="b-road-back">Voltar à primeira cena</button></div></div></div>`;
+ $('#b-road-play').onclick=()=>{endPres();$('#title').classList.remove('open');newGame()};
+ $('#b-road-back').onclick=()=>sceneGo(0);
+}
+let savedG=null;
+function startPres(){savedG=started?JSON.stringify(G):null;presenting=true;document.body.classList.add('presenting');$('#pdots').innerHTML=SCENES.map((_,i)=>`<i data-i="${i}"></i>`).join('');sceneGo(0)}
+function endPres(){if(pPaused){pPaused=false;setPause()}presenting=false;clearPT();stopSpeak();document.body.classList.remove('presenting');['#cover','#pbar','#road','#end'].forEach(x=>$(x).classList.remove('open'));spot([]);ended=false;modalOpen=false;$('#modal').classList.remove('open');$('#modal').innerHTML='';closeDrawer();$('#say').classList.remove('show');
+ if(savedG){G=JSON.parse(savedG);G.paused=true;started=true;savedG=null}else{G=BASE();started=false;$('#b-continue').style.display='none';$('#title').classList.add('open')}
+ render()}
+function sceneGo(i){
+ if(pPaused){pPaused=false;setPause()}
+ SI=clamp(i,0,SCENES.length-1);const sc=SCENES[SI];clearPT();
+ $$('#pdots i').forEach((d,k)=>d.classList.toggle('on',k===SI));
+ $('#road').classList.remove('open');$('#end').classList.remove('open');
+ if(sc.cover){preset({});$('#cover').classList.add('open');$('#pbar').classList.remove('open');spot([]);speak(VO[0]);return}
+ $('#cover').classList.remove('open');$('#pbar').classList.add('open');
+ $('#pn').innerHTML=SI+'<small>de '+(SCENES.length-1)+'</small>';$('#pt').textContent=sc.road?'Próximos passos':sc.t;$('#pp').textContent=sc.road?'Evolução prevista do jogo.':sc.p;
+ sc.s();if(sc.road)buildRoad();speak(VO[SI]);
+}
+$('#b-cover-go').onclick=()=>sceneGo(1);$('#b-cover-x').onclick=()=>endPres();
+function setPause(){$('#p-pause').textContent=pPaused?'Continuar':'Pausar';$('#p-pause').classList.toggle('on',pPaused);try{if(SS){pPaused?SS.pause():SS.resume()}}catch(e){}}
+$('#p-pause').onclick=()=>{pPaused=!pPaused;setPause()};
+$('#p-restart').onclick=()=>sceneGo(0);
+$('#p-next').onclick=()=>sceneGo(SI+1);$('#p-prev').onclick=()=>sceneGo(SI-1);$('#p-x').onclick=()=>{endPres()};
+$('#pdots').addEventListener('click',e=>{const d=e.target.closest('i');if(d)sceneGo(+d.dataset.i)});
+
+/* ---------- início ---------- */
+buildStage();render();loop();
+window.__K={get G(){return G},tick,showEvent,pickChoice,sceneGo,startPres,newGame,upgrade,hire,useAbility,collect};
+})();
+</script>
+</body>
+</html>
