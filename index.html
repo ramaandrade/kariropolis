@@ -42,6 +42,11 @@ button{font-family:inherit;color:inherit}
 .bubble{position:absolute;left:50%;top:-6px;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:var(--sun);border:3px solid var(--ink);border-radius:30px;box-shadow:var(--shadow);padding:2px 12px 2px 6px;font-weight:800;font-size:18px;cursor:pointer;animation:bob 1s ease-in-out infinite;z-index:5}
 .bubble.show{display:flex}
 @keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}
+.stage-char{position:absolute;left:392px;top:450px;height:128px;z-index:600;cursor:pointer;display:none;pointer-events:auto;animation:idle2 2.6s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3))}
+.stage-char.show{display:block}
+.stage-char.ready{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px var(--sun))}
+.stage-char.spot{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 22px var(--sun)) drop-shadow(0 0 22px var(--sun))}
+@keyframes idle2{50%{transform:translateY(-6px)}}
 .badge{position:absolute;right:4px;top:30%;display:none;background:var(--bad);color:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 8px;font-weight:800;font-size:14px;box-shadow:var(--shadow);animation:bob 1.2s ease-in-out infinite}
 .badge.show{display:block}
 .smoke{position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;opacity:0;animation:puff 3.2s ease-out infinite}
@@ -162,8 +167,8 @@ button{font-family:inherit;color:inherit}
 #title p{font-weight:800;font-size:22px;margin:10px 0 18px;max-width:700px;line-height:1.25;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink)}
 #title .row,#cover .row{display:flex;gap:14px}
 #strip{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;align-items:flex-end;pointer-events:none}
-#strip img{height:190px;width:auto;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3))}
-#strip img:nth-child(odd){height:170px}
+#strip img{height:176px;width:auto;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3))}
+#strip img:nth-child(odd){height:158px}
 #end{background:rgba(30,18,50,.78)}
 .endcard{background:var(--paper);border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:22px 34px;max-width:760px;display:flex;gap:22px;align-items:center;text-align:left;animation:evin .4s}
 .endcard img{height:260px}
@@ -177,7 +182,7 @@ button{font-family:inherit;color:inherit}
 #cover h1{font-family:var(--display);font-weight:400;font-size:70px;margin:0;color:var(--sun);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink);line-height:1}
 #cover p{font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink);margin:6px 0 12px;max-width:740px}
 #cover .gal{display:flex;align-items:flex-end;justify-content:center;gap:0;margin:10px 0 8px}
-#cover .gal img{height:210px;margin:0 -6px;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3));animation:idle 2.4s ease-in-out infinite}
+#cover .gal img{height:176px;margin:0 -10px;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3));animation:idle 2.4s ease-in-out infinite}
 @keyframes idle{50%{transform:translateY(-8px)}}
 #pbar{position:absolute;left:12px;right:12px;bottom:10px;height:104px;z-index:75;background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);display:none;align-items:center;gap:16px;padding:8px 16px}
 #pbar.open{display:flex}
@@ -305,15 +310,21 @@ const CH=[
  {id:'joca',short:'Joca',name:'Seu Joca do Gibão',role:'Gestão e Finanças',cost:200,pas:{cost:.85},passive:'Melhorias 15% mais baratas.',act:{name:'Auditoria',cost:0,cd:60,text:'Melhorias 30% mais baratas por 20 dias.',say:'Vamos fazer as contas direitinho!',run(){addFx({id:'auditoria',label:'Auditoria',icon:'📋',days:20,kind:'good',mods:{cost:.7}})}}},
  {id:'bento',short:'Bento',name:'Bento Brita-Fóssil',role:'Mineração e Geoturismo',cost:220,pm:{pedreira:1.25},pas:{mining:.75},passive:'Pedreira rende 25% mais e pesa 25% menos na Sustentabilidade.',act:{name:'Descoberta de fóssil',cost:0,cd:70,text:'Geoturismo: +90 moedas e Cultura +4.',say:'Achei um fóssil de pterossauro!',run(){gain(90);G.cult=clamp(G.cult+4)}}},
  {id:'chico',short:'Chico',name:'Chico Cascudo',role:'Feira e Agricultura Familiar',cost:160,pm:{feira:1.2},pas:{feiraWater:.5},passive:'Feira rende 20% mais e gasta metade da água.',act:{name:'Dia do Pequi',cost:0,cd:50,text:'Feira ×1,6 por 12 dias e Cultura +3.',say:'Pequi fresquinho, venham ver!',run(){addFx({id:'pequi',label:'Dia do Pequi',icon:'🥭',days:12,kind:'good',mods:{feira:1.6}});G.cult=clamp(G.cult+3)}}},
- {id:'capitao',short:'Capitão',name:'Capitão Penacho Rubro',role:'Defesa Ambiental e Ecoturismo',cost:240,pas:{mining:.6},passive:'A mineração pesa 40% menos na Sustentabilidade.',act:{name:'Operação Chapada',cost:20,cd:55,text:'Bloqueia queimadas e desmatamento: Sustentabilidade +20.',say:'Ninguém passa sem licença!',run(){G.sust=clamp(G.sust+20)}}},
- {id:'arari',short:'Arari',name:'Arari, o Guardião',role:'Nascentes e Extrativismo',cost:200,pas:{waterRegen:1.5,drought:.5},passive:'Água se recupera 50% mais rápido e a seca pesa metade.',act:{name:'Proteger nascentes',cost:15,cd:45,text:'Água +25 e religa o Engenho se estiver parado.',say:'A mata cuida da água.',run(){G.water=clamp(G.water+25);rmFx('engenho_parado')}}},
+ {id:'capitao',short:'Capitão',name:'Capitão Penacho Rubro',role:'Defesa Ambiental e Ecoturismo',cost:240,pas:{mining:.6},passive:'A mineração pesa 40% menos na Sustentabilidade.',act:{name:'Operação Chapada',cost:20,cd:55,text:'Bloqueia queimadas e desmatamento: Sustentabilidade +20 (+28 com Libacan).',say:'Ninguém passa sem licença!',run(){G.sust=clamp(G.sust+20+(has('libacan')?8:0));if(has('libacan'))toast('Libacan reforça a defesa da floresta: +8.')}}},
+ {id:'arari',short:'Arari',name:'Arari, o Guardião',role:'Nascentes e Extrativismo',cost:200,pas:{waterRegen:1.5,drought:.5},passive:'Água se recupera 50% mais rápido e a seca pesa metade.',act:{name:'Proteger nascentes',cost:15,cd:45,text:'Água +25 (+33 com Libacan) e religa o Engenho se estiver parado.',say:'A mata cuida da água.',run(){G.water=clamp(G.water+25+(has('libacan')?8:0));rmFx('engenho_parado');if(has('libacan'))toast('Libacan reforça a defesa da floresta: +8.')}}},
  {id:'romualdo',short:'Romualdo',name:'Mestre Romualdo do Cajado',role:'Turismo Religioso e Estratégia',cost:220,pm:{santuario:1.25},passive:'Santuário rende 25% mais.',act:{name:'Convocar romaria',cost:40,cd:90,text:'Santuário ×2 por 15 dias, Cultura +8, mas o fluxo sobe 25%.',say:'Venham todos, a romaria vai sair!',run(){addFx({id:'romaria_x',label:'Romaria',icon:'⛪',days:15,kind:'good',mods:{santuario:2}});G.cult=clamp(G.cult+8);addPress(25)}}},
  {id:'damiao',short:'Damião',name:'Rei Damião das Fitas',role:'Economia Criativa e Cultura',cost:180,pas:{cultDecay:.6},passive:'Cultura e Fé cai 40% mais devagar.',act:{name:'Festival de Reisado',cost:50,cd:70,text:'Cultura +22 e Feira ×1,3 por 10 dias.',say:'Toca o pandeiro, meu povo!',run(){G.cult=clamp(G.cult+22);addFx({id:'reisado',label:'Reisado',icon:'👑',days:10,kind:'good',mods:{feira:1.3}})}}},
  {id:'lourival',short:'Lourival',name:'Lourival do Pífano',role:'Festejos e Produtividade',cost:150,passive:'Tudo rende 8% mais quando Cultura e Fé está em 50% ou mais.',act:{name:'Banda cabaçal',cost:20,cd:60,text:'Toda a produção ×1,25 por 12 dias e Cultura +4.',say:'Ritmo na lida, ritmo no ganho!',run(){addFx({id:'cabacal',label:'Banda cabaçal',icon:'🎺',days:12,kind:'good',mods:{all:1.25}});G.cult=clamp(G.cult+4)}}},
  {id:'quiteria',short:'Quitéria',name:'Dona Quitéria do Barro',role:'Artesanato e Renda',cost:170,pm:{feira:1.15},passive:'Feira rende 15% mais.',act:{name:'Mostra de cerâmica',cost:0,cd:60,text:'Venda para fora: +70 moedas e Cultura +4.',say:'Barro bom vira dinheiro.',run(){gain(70);G.cult=clamp(G.cult+4)}}},
  {id:'tonho',short:'Tonho',name:'Tonho Tronco-Forte',role:'Construção e Mutirão',cost:190,pas:{cost:.9},passive:'Melhorias 10% mais baratas.',act:{name:'Mutirão',cost:0,cd:60,text:'Obras de infraestrutura: o fluxo de visitantes cai 50 pontos.',say:'Muitas mãos, pouco trabalho!',run(){G.press=Math.max(0,G.press-50);if(G.press<40)G.garg=false}}},
  {id:'vitorino',short:'Vitorino',name:'Vitorino Asa-Rápida',role:'Logística e Comércio',cost:210,pm:{all:1.05},pas:{press:.6},passive:'Tudo rende 5% mais e o fluxo de visitantes sobe 40% menos.',act:{name:'Rota inter-regional',cost:0,cd:65,text:'Crato, Juazeiro e Barbalha ligados: +60 moedas e fluxo −25.',say:'Entrega expressa pelos ares!',run(){gain(60);G.press=Math.max(0,G.press-25);if(G.press<40)G.garg=false}}},
- {id:'boi',short:'Boi Melado',name:'Boi Melado',role:'Agroindústria e Engenhos',cost:200,pm:{engenho:1.25},passive:'Engenho rende 25% mais.',act:{name:'Moagem dobrada',cost:20,cd:55,text:'Engenho ×2 por 10 dias, mas gasta 4 de Água.',say:'Moenda cheia, rapadura boa!',run(){addFx({id:'moagem',label:'Moagem dobrada',icon:'🍬',days:10,kind:'good',mods:{engenho:2}});G.water=clamp(G.water-4)}}}
+ {id:'boi',short:'Boi Melado',name:'Boi Melado',role:'Agroindústria e Engenhos',cost:200,pm:{engenho:1.25},passive:'Engenho rende 25% mais.',act:{name:'Moagem dobrada',cost:20,cd:55,text:'Engenho ×2 por 10 dias, mas gasta 4 de Água.',say:'Moenda cheia, rapadura boa!',run(){addFx({id:'moagem',label:'Moagem dobrada',icon:'🍬',days:10,kind:'good',mods:{engenho:2}});G.water=clamp(G.water-4)}}},
+ {id:'libacan',short:'Libacan',name:'Libacan, o Mestre da Aldeia',role:'Saberes da Floresta e Vida em Comunidade',cost:230,pas:{mining:.85,cultDecay:.8},passive:'Defende a floresta com Capitão e Arari, que rendem +8 nas habilidades. A mineração pesa 15% menos e a Cultura cai 20% mais devagar.',
+  act:{name:'Roda de saberes',cost:0,cd:45,text:'Cada uso traz um ensinamento, em ciclo: vida em comunidade (Cultura +10 e fluxo −20), artefatos (+40 moedas e Feira ×1,3 por 12 dias) e culinária da floresta (+50 moedas, Cultura +6 e Sustentabilidade +4).',say:null,
+   run(){const t=G.team.libacan,k=(t.n||0)%3;t.n=(t.n||0)+1;
+    if(k===0){G.cult=clamp(G.cult+10);G.press=Math.max(0,G.press-20);if(G.press<40)G.garg=false;say('libacan','Na aldeia, ninguém carrega o peso sozinho. Vamos em mutirão!','Vida em comunidade')}
+    else if(k===1){gain(40);addFx({id:'artefatos',label:'Oficina de artefatos',icon:'🧺',days:12,kind:'good',mods:{feira:1.3}});say('libacan','Do cipó e da palha nasce o cesto. Cada peça conta uma história.','Artefatos')}
+    else{G.cult=clamp(G.cult+6);gain(50);G.sust=clamp(G.sust+4);say('libacan','Beiju, mandioca e caju: a roça e a mata alimentam quem cuida delas.','Culinária da floresta')}}}}
 ];
 const CHI=Object.fromEntries(CH.map(c=>[c.id,c]));
 const imgSrc=n=>'img/'+n+'.png';
@@ -322,7 +333,7 @@ const imgSrc=n=>'img/'+n+'.png';
 const BASE=()=>({day:0,coins:300,sust:70,cult:50,water:70,press:0,garg:false,speed:1,paused:false,earned:0,
  b:{santuario:{lvl:1,stock:0},feira:{lvl:1,stock:0},engenho:{lvl:1,stock:0},pedreira:{lvl:1,stock:0}},
  team:{},fx:[],evCd:{},nextEv:40,noEvents:false,rate:0,lastEv:-99,decisions:0});
-let G=BASE(), started=false, modalOpen=false, ended=false, presenting=false, curEv=null, drawerSel=null;
+let VIS=[];let G=BASE(), started=false, modalOpen=false, ended=false, presenting=false, curEv=null, drawerSel=null;
 
 const has=id=>!!G.team[id];
 const L=b=>G.b[b].lvl;
@@ -390,27 +401,47 @@ const EV={
   ch:[
    {t:'Acionar Capitão Penacho Rubro e Arari',cost:()=>(has('capitao')||has('arari'))?0:90,sub:()=>((has('capitao')||has('arari'))?'Equipe já contratada, sem custo.':'Fiscalização emergencial.')+' Sustentabilidade +20 e Água +15.',run(){G.sust=clamp(G.sust+20);G.water=clamp(G.water+15)}},
    {t:'Reduzir a Pedreira por 30 dias',cost:()=>0,sub:()=>'Pedreira produz 60% menos. Sustentabilidade +10.',run(){addFx({id:'pedreira_lenta',label:'Pedreira reduzida',icon:'⛏️',days:30,kind:'good',mods:{pedreira:.4}});G.sust=clamp(G.sust+10)}},
-   {t:'Ignorar o alerta',cost:()=>0,sub:()=>'Água −20, Sustentabilidade −10 e Engenho parado por 20 dias.',run(){G.water=clamp(G.water-20);G.sust=clamp(G.sust-10);addFx({id:'engenho_parado',label:'Engenho parado',icon:'⛔',days:20,kind:'bad',mods:{}})}}
+   {t:'Ignorar o alerta',cost:()=>0,sub:()=>'Água −20, Sustentabilidade −10 e Engenho parado por 20 dias.',run(){G.water=clamp(G.water-20);G.sust=clamp(G.sust-10);addFx({id:'engenho_parado',label:'Engenho parado',icon:'⛔',days:20,kind:'bad',mods:{}})}},
+   {t:'Mutirão da aldeia com Libacan',show:()=>has('libacan'),cost:()=>0,sub:()=>'Replantio e proteção das nascentes pela comunidade. Sustentabilidade +22, Água +15 e Cultura +4.',run(){G.sust=clamp(G.sust+22);G.water=clamp(G.water+15);G.cult=clamp(G.cult+4)}}
   ]},
  romaria:{npc:'romualdo',tag:'Sazonalidade e superlotação',title:'Romaria de Setembro: a cidade lota',sched:true,
   text:'Milhares de romeiros chegam a Karirópolis. As moedas vão entrar, mas ruas, água e hospedagem têm limite. Como organizar a festa?',
   ch:[
    {t:'Receber todos, no improviso',cost:()=>0,sub:()=>'Santuário ×2 por 20 dias e Cultura +12. Fluxo +60: gargalo logístico à vista.',run(){addFx({id:'romaria',label:'Romaria lotada',icon:'⛪',days:20,kind:'good',mods:{santuario:2}});G.cult=clamp(G.cult+12);addPress(60)}},
    {t:'Romaria organizada',cost:()=>90,sub:()=>'Santuário ×1,6 por 20 dias e Cultura +10. Fluxo +20.',run(){addFx({id:'romaria',label:'Romaria organizada',icon:'⛪',days:20,kind:'good',mods:{santuario:1.6}});G.cult=clamp(G.cult+10);addPress(20)}},
-   {t:'Romaria simples',cost:()=>0,sub:()=>'Santuário ×1,2 por 20 dias e Cultura +4. Fluxo +5.',run(){addFx({id:'romaria',label:'Romaria simples',icon:'⛪',days:20,kind:'good',mods:{santuario:1.2}});G.cult=clamp(G.cult+4);addPress(5)}}
+   {t:'Romaria simples',cost:()=>0,sub:()=>'Santuário ×1,2 por 20 dias e Cultura +4. Fluxo +5.',run(){addFx({id:'romaria',label:'Romaria simples',icon:'⛪',days:20,kind:'good',mods:{santuario:1.2}});G.cult=clamp(G.cult+4);addPress(5)}},
+   {t:'Romaria acolhida pela aldeia',show:()=>has('libacan'),cost:()=>0,sub:()=>'Libacan organiza a acolhida em comunidade. Santuário ×1,5 por 20 dias, Cultura +14 e Fluxo +10.',run(){addFx({id:'romaria',label:'Romaria acolhida',icon:'⛪',days:20,kind:'good',mods:{santuario:1.5}});G.cult=clamp(G.cult+14);addPress(10)}}
   ]},
  pau:{npc:'damiao',tag:'Cultura e Fé',title:'Festa do Pau da Bandeira',sched:true,
   text:'Junho chegou: fitas, tambores e o tronco que atravessa a cidade. A festa aquece a Feira e fortalece a identidade, mas custa dinheiro.',
   ch:[
    {t:'Grande festival',cost:()=>90,sub:()=>'Cultura +25 e Feira ×1,5 por 15 dias. Fluxo +10.',run(){G.cult=clamp(G.cult+25);addFx({id:'festival',label:'Festival junino',icon:'🎉',days:15,kind:'good',mods:{feira:1.5}});addPress(10)}},
-   {t:'Celebração modesta',cost:()=>30,sub:()=>'Cultura +10.',run(){G.cult=clamp(G.cult+10)}}
+   {t:'Celebração modesta',cost:()=>30,sub:()=>'Cultura +10.',run(){G.cult=clamp(G.cult+10)}},
+   {t:'Festa com a aldeia e a roda de saberes',show:()=>has('libacan'),cost:()=>40,sub:()=>'Artesanato e comida da aldeia na praça. Cultura +25 e Feira ×1,5 por 15 dias.',run(){G.cult=clamp(G.cult+25);addFx({id:'festival',label:'Festa com a aldeia',icon:'🎉',days:15,kind:'good',mods:{feira:1.5}})}}
   ]},
  seca:{npc:'arari',tag:'Seca sazonal',title:'A estiagem apertou',w:3,
   text:'Faz semanas que não chove. A produção rural encolhe, os insumos encarecem e a vazão das nascentes cai.',
   ok:()=>month()>=6&&G.water<75,
   ch:[
    {t:'Cisternas e carros-pipa',cost:()=>110,sub:()=>'Água +10 e seca branda por 12 dias.',run(){G.water=clamp(G.water+10);addFx({id:'seca',label:'Seca branda',icon:'🌵',days:12,kind:'bad',mods:{feira:.85,engenho:.85},drain:{water:.25}})}},
-   {t:'Aguentar a estiagem',cost:()=>0,sub:()=>'Feira e Engenho −30% e a água cai mais rápido por 30 dias.',run(){addFx({id:'seca',label:'Seca',icon:'🌵',days:30,kind:'bad',mods:{feira:.7,engenho:.7},drain:{water:.5}})}}
+   {t:'Aguentar a estiagem',cost:()=>0,sub:()=>'Feira e Engenho −30% e a água cai mais rápido por 30 dias.',run(){addFx({id:'seca',label:'Seca',icon:'🌵',days:30,kind:'bad',mods:{feira:.7,engenho:.7},drain:{water:.5}})}},
+   {t:'Saberes da aldeia para conviver com a seca',show:()=>has('libacan'),cost:()=>40,sub:()=>'Cacimbas, palhada e roça consorciada. Água +12 e seca branda por 10 dias.',run(){G.water=clamp(G.water+12);addFx({id:'seca',label:'Seca branda',icon:'🌵',days:10,kind:'bad',mods:{feira:.9,engenho:.9},drain:{water:.15}})}}
+  ]},
+ queimada:{npc:'libacan',tag:'Risco ambiental',title:'Fogo se aproxima da mata',w:4,
+  text:'Na estiagem, uma queimada ameaça a borda da Chapada. A resposta rápida decide se a floresta, as nascentes e a fauna se salvam.',
+  ok:()=>month()>=6&&G.sust<75,
+  ch:[
+   {t:'Brigada comunitária com Libacan',show:()=>has('libacan'),cost:()=>0,sub:()=>'A aldeia e os vizinhos abrem aceiros. Sustentabilidade +18, Água +5 e Cultura +6.',run(){G.sust=clamp(G.sust+18);G.water=clamp(G.water+5);G.cult=clamp(G.cult+6)}},
+   {t:'Chamar Capitão Penacho Rubro e Arari',cost:()=>(has('capitao')||has('arari'))?0:80,sub:()=>((has('capitao')||has('arari'))?'Equipe já contratada, sem custo.':'Brigada contratada às pressas.')+' Sustentabilidade +14 e Água +5.',run(){G.sust=clamp(G.sust+14);G.water=clamp(G.water+5)}},
+   {t:'Esperar o fogo passar',cost:()=>0,sub:()=>'Sustentabilidade −18 e Água −10.',run(){G.sust=clamp(G.sust-18);G.water=clamp(G.water-10)}}
+  ]},
+ aldeia:{npc:'libacan',tag:'Saberes da floresta',title:'Roda de conversa na aldeia',good:true,w:2,
+  text:'Libacan convida a cidade para a aldeia. É dia de aprender o manejo da mata, trocar artefatos e dividir a comida da roça.',
+  ok:()=>has('libacan'),
+  ch:[
+   {t:'Aprender o manejo da floresta',cost:()=>0,sub:()=>'Sustentabilidade +8 e Cultura +6.',run(){G.sust=clamp(G.sust+8);G.cult=clamp(G.cult+6)}},
+   {t:'Oficina de artefatos',cost:()=>0,sub:()=>'+60 moedas e Feira ×1,2 por 10 dias.',run(){gain(60);addFx({id:'artefatos',label:'Oficina de artefatos',icon:'🧺',days:10,kind:'good',mods:{feira:1.2}})}},
+   {t:'Almoço comunitário',cost:()=>0,sub:()=>'Cultura +8 e +40 moedas.',run(){G.cult=clamp(G.cult+8);gain(40)}}
   ]},
  mineradora:{npc:'joca',tag:'Desequilíbrio econômico',title:'Mineradora faz proposta tentadora',w:3,
   text:'Uma empresa oferece um contrato à vista para ampliar a extração. O caixa agradece. A Chapada e a comunidade, nem tanto.',
@@ -439,7 +470,7 @@ function showEvent(id){
  const e=EV[id];curEv=id;modalOpen=true;G.lastEv=G.day;G.evCd[id]=G.day+120;
  $('#modal').innerHTML=`<div class="ev" role="dialog" aria-label="${e.title}"><img src="${imgSrc(e.npc)}" alt=""><div><span class="tag ${e.good?'good':''}">${e.tag}</span><h2>${e.title}</h2><p>${e.text}</p><div class="opts" id="opts"></div></div></div>`;
  const o=$('#opts');
- e.ch.forEach((c,i)=>{const cost=c.cost();const b=document.createElement('button');b.className='opt';b.dataset.i=i;
+ VIS=[];e.ch.forEach((c,i)=>{if(c.show&&!c.show())return;VIS.push(i);const cost=c.cost();const b=document.createElement('button');b.className='opt';b.dataset.i=i;
   b.innerHTML=`<b><span>${c.t}</span><span>${cost?cost+' moedas':'grátis'}</span></b><span>${c.sub()}</span>`;
   if(cost>G.coins)b.disabled=true;o.appendChild(b)});
  $('#modal').classList.add('open');
@@ -460,7 +491,7 @@ function upgrade(bid){if(L(bid)>=MAXL)return;if(blocked()){toast('Moradores insa
  G.coins-=c;G.b[bid].lvl++;floatAt(bid,'Nível '+L(bid)+'!');const el=$('#b-'+bid);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
  drawerBuild();render();if(!presenting&&winCheck()){endGame(true)}}
 function hire(id){const c=CHI[id];if(has(id)||G.coins<c.cost)return;G.coins-=c.cost;G.team[id]={cd:0};say(id,'Contem comigo em Karirópolis!');drawerBuild();render()}
-function useAbility(id){const c=CHI[id],t=G.team[id];if(!t||t.cd>0||G.coins<c.act.cost)return;G.coins-=c.act.cost;c.act.run();t.cd=c.act.cd;say(id,c.act.say,c.act.name);render()}
+function useAbility(id){const c=CHI[id],t=G.team[id];if(!t||t.cd>0||G.coins<c.act.cost)return;G.coins-=c.act.cost;c.act.run();t.cd=c.act.cd;if(c.act.say)say(id,c.act.say,c.act.name);render()}
 let sayT=null;
 function say(id,tx,tag){$('#say-img').src=imgSrc(id==='soldadinho'?'soldadinho':id);$('#say-nm').textContent=tag||CHI[id].name;$('#say-tx').textContent=tx;const s=$('#say');s.classList.remove('show');void s.offsetWidth;s.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('show'),presenting?3200:2400)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4000);while($('#toast').children.length>3)$('#toast').firstChild.remove()}
@@ -476,6 +507,7 @@ function buildStage(){
   d.addEventListener('click',e=>{if(e.target.closest('.bubble')){collect(b);return}openDrawer({k:'b',id:b})});
   d.addEventListener('keydown',e=>{if(e.key==='Enter')openDrawer({k:'b',id:b})});
  });
+ const sl=document.createElement('img');sl.id='st-libacan';sl.className='stage-char';sl.src=imgSrc('libacan');sl.alt='Libacan';sl.tabIndex=0;sl.addEventListener('click',()=>openDrawer({k:'c',id:'libacan'}));wrap.appendChild(sl);
  /* fumaça e poeira */
  const eg=$('#b-engenho');for(let i=0;i<3;i++){const s=document.createElement('i');s.className='smoke';s.style.cssText=`left:${105+i*6}px;top:${8}px;animation-delay:${i*1.05}s`;eg.appendChild(s)}
  const pd=$('#b-pedreira');for(let i=0;i<3;i++){const s=document.createElement('i');s.className='dust';s.style.cssText=`left:${130+i*40}px;top:${150+i*12}px;animation-delay:${i*.9}s`;pd.appendChild(s)}
@@ -494,7 +526,7 @@ function buildStage(){
   d.innerHTML=`<div class="cdbar"><span></span></div><img src="${imgSrc(c.id)}" alt=""><div class="nm">${c.short}</div><div class="st"></div>`;
   d.addEventListener('click',()=>openDrawer({k:'c',id:c.id}));d.addEventListener('keydown',e=>{if(e.key==='Enter')openDrawer({k:'c',id:c.id})});dk.appendChild(d)});
  /* tela inicial e capa */
- $('#strip').innerHTML=['romualdo','quiteria','joca','vitorino','capitao','tonho','boi','arari','damiao','bento','lourival','chico'].map(n=>`<img src="${imgSrc(n)}" alt="">`).join('');
+ $('#strip').innerHTML=['romualdo','quiteria','joca','vitorino','capitao','libacan','tonho','boi','arari','damiao','bento','lourival','chico'].map(n=>`<img src="${imgSrc(n)}" alt="">`).join('');
  $('#gal').innerHTML=CH.map((c,i)=>`<img src="${imgSrc(c.id)}" alt="${c.name}" style="animation-delay:${-i*.3}s">`).join('');
 }
 
@@ -510,6 +542,7 @@ function render(){
   const bd=$('#bd-'+b);let msg='';
   if(b==='engenho'&&income('engenho')===0)msg='Parado';
   bd.textContent=msg;bd.classList.toggle('show',!!msg)});
+ {const sl=$('#st-libacan'),t=G.team.libacan;sl.classList.toggle('show',!!t);sl.classList.toggle('ready',!!t&&t.cd<=0)}
  document.querySelector('.smoke')&&$$('.smoke').forEach(s=>s.classList.toggle('off',income('engenho')===0));
  /* nascentes */
  const w=G.water;[['#fall1',216,30],['#fall2',632,30],['#fall3',1048,30]].forEach(([s,x,c])=>{const e=$(s),wd=4+w/100*24;e.style.width=wd+'px';e.style.left=(x+(30-wd)/2)+'px';e.style.opacity=w<8?0:.35+w/100*.65});
@@ -610,7 +643,7 @@ $('#b-tour').onclick=()=>{$('#title').classList.remove('open');startPres()};
 $('#b-pres').onclick=()=>startPres();
 document.addEventListener('keydown',e=>{
  if(presenting){if(e.key==='ArrowRight')sceneGo(SI+1);else if(e.key===' '){e.preventDefault();$('#p-pause').click()}else if(e.key==='ArrowLeft')sceneGo(SI-1);else if(e.key==='Escape')endPres();return}
- if(modalOpen&&/^[1-3]$/.test(e.key))pickChoice(+e.key-1);
+ if(modalOpen&&/^[1-4]$/.test(e.key)&&VIS[+e.key-1]!==undefined)pickChoice(VIS[+e.key-1]);
  if(e.key==='p'||e.key==='P'){G.paused=!G.paused;render()}
  if(e.key==='Escape')closeDrawer();
 });
@@ -622,12 +655,13 @@ addEventListener('resize',fit);fit();
 
 /* ---------- narração por voz ---------- */
 const VO=[
- 'Karirópolis é um jogo de simulação e gestão econômica inspirado no Cariri cearense. Você administra uma cidade aos pés da Chapada do Araripe, com a ajuda de doze personagens da cultura regional. Vamos conhecer o jogo, cena por cena.',
+ 'Karirópolis é um jogo de simulação e gestão econômica inspirado no Cariri cearense. Você administra uma cidade aos pés da Chapada do Araripe, com a ajuda de treze personagens da cultura regional. Vamos conhecer o jogo, cena por cena.',
  'Esta é Karirópolis, aos pés da Chapada do Araripe. A cidade começa com quatro blocos: o Santuário, que atrai romeiros; a Feira e o Centro de Artesanato; o Engenho de Rapadura; e a Pedreira, com o sítio paleontológico. Cada bloco gera moedas de um jeito e cobra um preço diferente da natureza e da cultura.',
  'No topo ficam os quatro indicadores. As moedas pagam obras e gestores. A Sustentabilidade protege as nascentes e o Soldadinho-do-Araripe. A Cultura e Fé multiplica o lucro do comércio. E a Água mantém o engenho funcionando. Se a Sustentabilidade ou a Cultura chegarem a zero, o jogador perde.',
  'O jogo é simples de começar. Cada construção acumula moedas no estoque, e um clique na bolha coleta o ganho. Depois, é possível melhorar o prédio: ele rende mais, mas pesa mais sobre os recursos. A Pedreira, por exemplo, enche o caixa rápido, mas cobra da Sustentabilidade.',
- 'Os gestores são os personagens da região. Cada um tem um bônus permanente e uma habilidade com tempo de recarga. Seu Joca deixa as melhorias mais baratas, Dona Quitéria turbina a feira e o Mestre Romualdo atrai ainda mais romeiros. Contratar custa moedas, então é preciso escolher bem.',
- 'Primeira crise: o risco ambiental. Mineração demais derruba a Sustentabilidade e seca as nascentes, e o engenho para de produzir. A solução é acionar o Capitão Penacho Rubro e o Guardião Arari, que protegem a mata e as nascentes. Com eles contratados, a resposta não custa nada.',
+ 'Os gestores são os personagens da região. Cada um tem um bônus permanente e uma habilidade com tempo de recarga. Seu Joca deixa as melhorias mais baratas, Dona Quitéria turbina a feira e o Mestre Romualdo atrai ainda mais romeiros. Libacan, o mestre da aldeia, ensina vida em comunidade, artefatos e culinária da floresta, e ainda reforça a defesa da mata. Contratar custa moedas, então é preciso escolher bem.',
+ 'Libacan é o mestre da aldeia e guardião da floresta. Quando o fogo ameaça a Chapada, ele reúne a comunidade numa brigada e abre aceiros. Na Roda de saberes, ele ensina em ciclo: vida em comunidade, que fortalece a cultura e alivia o fluxo de visitantes; artefatos, com a cestaria que aquece a feira; e a culinária da floresta, com beiju, mandioca e caju. E ainda reforça o Capitão Penacho Rubro e o Arari na defesa da mata.',
+ 'Primeira crise: o risco ambiental. Mineração demais derruba a Sustentabilidade e seca as nascentes, e o engenho para de produzir. A solução é acionar o Capitão Penacho Rubro e o Guardião Arari, que protegem a mata e as nascentes. Com eles contratados, a resposta não custa nada, e Libacan reforça a defesa com o saber da floresta.',
  'Segunda crise: a superlotação. A Romaria de Setembro traz muito dinheiro, mas lota ruas e hospedagem. Receber todo mundo no improviso gera um gargalo logístico, e a Feira e o Santuário perdem rendimento. Tonho Tronco-Forte organiza um mutirão de obras, e Vitorino Asa-Rápida abre rotas, para aliviar o fluxo.',
  'Terceira crise: a seca sazonal. No segundo semestre a chuva some, a água cai e a produção rural encolhe. O jogador pode investir em cisternas ou aguentar a estiagem, mas o preço aumenta. Arari reduz o impacto da seca e repõe as nascentes.',
  'Aqui está o desequilíbrio. Aceitar o contrato da mineradora enche o caixa, mas esvazia a Cultura e a Sustentabilidade. Com os moradores insatisfeitos, as melhorias ficam bloqueadas e a produção cai. A cidade só cresce quando os quatro indicadores crescem juntos.',
@@ -671,10 +705,14 @@ const SCENES=[
   s(){preset({coins:900,b:Lv(1,1,1,1)});BIDS.forEach(b=>G.b[b].stock=BIDS.indexOf(b)*18+34);render();
    later(1200,()=>collect('santuario'));later(2000,()=>collect('feira'));later(2800,()=>collect('engenho'));later(3600,()=>collect('pedreira'));
    later(4800,()=>openDrawer({k:'b',id:'pedreira'}));later(6600,()=>upgrade('pedreira'));spot(['#b-pedreira'])}},
- {t:'Gestores com bônus e habilidades',p:'Cada personagem tem um bônus passivo e uma habilidade com recarga. Contratar custa moedas, mas Seu Joca barateia obras, Dona Quitéria turbina a feira e Mestre Romualdo atrai romeiros.',
-  s(){preset({coins:900});spot(['#dock']);later(900,()=>openDrawer({k:'c',id:'joca'}));later(2000,()=>hire('joca'));later(3600,()=>{openDrawer({k:'c',id:'quiteria'})});later(4400,()=>hire('quiteria'));later(6000,()=>{openDrawer({k:'c',id:'romualdo'})});later(6800,()=>hire('romualdo'))}},
+ {t:'Gestores com bônus e habilidades',p:'Cada personagem tem um bônus passivo e uma habilidade com recarga. Contratar custa moedas, mas Seu Joca barateia obras, Dona Quitéria turbina a feira, Mestre Romualdo atrai romeiros e Libacan ensina comunidade, artefatos e culinária.',
+  s(){preset({coins:900});spot(['#dock']);later(900,()=>openDrawer({k:'c',id:'joca'}));later(2000,()=>hire('joca'));later(3600,()=>{openDrawer({k:'c',id:'quiteria'})});later(4400,()=>hire('quiteria'));later(6000,()=>{openDrawer({k:'c',id:'romualdo'})});later(6800,()=>hire('romualdo'));later(8200,()=>openDrawer({k:'c',id:'libacan'}));later(9000,()=>hire('libacan'));later(11000,()=>useAbility('libacan'))}},
+ {t:'Libacan: floresta e saberes',p:'Quando o fogo ameaça a Chapada, Libacan reúne a aldeia numa brigada comunitária. Depois, a Roda de saberes ensina em ciclo vida em comunidade, artefatos e culinária, e ele ainda reforça Capitão e Arari.',
+  s(){preset({day:210,coins:600,sust:46,cult:42,water:60,press:45,b:Lv(2,3,2,3),team:{libacan:0,capitao:0}});spot(['#dk-libacan','#st-libacan']);
+   later(600,()=>showEvent('queimada'));later(5600,()=>pickChoice(0));
+   later(8200,()=>{G.team.libacan.cd=0;useAbility('libacan')});later(12000,()=>{G.team.libacan.cd=0;useAbility('libacan')});later(15800,()=>{G.team.libacan.cd=0;useAbility('libacan')})}},
  {t:'Crise 1: risco ambiental',p:'Mineração demais derruba a Sustentabilidade e seca as nascentes. Sem resposta, o Engenho para. Com Capitão Penacho Rubro e Arari contratados, a solução não custa nada.',
-  s(){preset({coins:600,sust:28,water:24,b:Lv(2,2,3,4),team:{capitao:0,arari:0}});spot(['#c-sust','#c-water']);later(600,()=>showEvent('ambiental'));later(5200,()=>{const o=$('#opts .opt[data-i="0"]');o&&o.classList.add('pick');later(700,()=>pickChoice(0))});later(7000,()=>say('capitao','Operação Chapada em andamento!'))}},
+  s(){preset({coins:600,sust:28,water:24,b:Lv(2,2,3,4),team:{capitao:0,arari:0,libacan:0}});spot(['#c-sust','#c-water']);later(600,()=>showEvent('ambiental'));later(5200,()=>{const o=$('#opts .opt[data-i="0"]');o&&o.classList.add('pick');later(700,()=>pickChoice(0))});later(7000,()=>say('capitao','Operação Chapada em andamento!'));later(10500,()=>say('libacan','A floresta é a nossa casa. Cuidar dela é cuidar de todos.','Libacan'))}},
  {t:'Crise 2: romaria e superlotação',p:'A Romaria de Setembro rende muito, mas lota ruas e hospedagem. Receber no improviso gera gargalo logístico. Tonho Tronco-Forte e Vitorino Asa-Rápida aliviam o fluxo.',
   s(){preset({day:240,coins:500,sust:60,cult:55,water:55,press:25,b:Lv(3,2,2,2),team:{tonho:0}});spot(['#b-santuario']);later(600,()=>showEvent('romaria'));later(5200,()=>pickChoice(0));later(7800,()=>{spot(['#dk-tonho']);useAbility('tonho')})}},
  {t:'Crise 3: seca sazonal',p:'No segundo semestre a chuva some. Água cai, a produção rural encolhe e os insumos encarecem. Dá para pagar cisternas ou aguentar, e Arari reduz o impacto e repõe as nascentes.',
