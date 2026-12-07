@@ -166,6 +166,7 @@ button{font-family:inherit;color:inherit}
 #title h1{font-family:var(--display);font-weight:400;font-size:104px;line-height:1;margin:0;color:var(--sun);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
 #title p{font-weight:800;font-size:22px;margin:10px 0 18px;max-width:700px;line-height:1.25;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink)}
 #title .row,#cover .row{display:flex;gap:14px}
+
 #strip{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:2px;align-items:flex-end;pointer-events:none}
 #strip img{height:176px;width:auto;filter:drop-shadow(0 5px 0 rgba(43,31,63,.3))}
 #strip img:nth-child(odd){height:158px}
@@ -212,6 +213,10 @@ body.presenting #left{top:216px}
 body.presenting #chips{top:216px}
 body.presenting #drawer{top:216px;max-height:380px}
 @media (max-width:700px){#hint-mobile{display:block}}
+#title.screen,#cover.screen{background:#4db4ee url(img/capa.jpg) center/100% 100% no-repeat;justify-content:flex-start;padding-top:557px}
+#title h1,#title p,#strip,#cover h1,#cover p,#cover .gal{display:none!important}
+#title .row .btn,#cover .row .btn{font-size:24px!important;padding:6px 30px!important}
+body.oncover #ptime{display:none!important}
 </style>
 </head>
 <body>
