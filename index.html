@@ -194,11 +194,11 @@ button{font-family:inherit;color:inherit}
 #pbar .nav{display:flex;flex-direction:column;gap:6px;flex:none}
 #pbar .nrow{display:flex;gap:6px;justify-content:flex-end}
 #pbar .ibtn{height:34px;min-width:0;font-size:14px;padding:0 12px}
-#ptime{position:absolute;right:14px;top:210px;z-index:90;display:none;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:5px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+#ptime{position:absolute;left:12px;top:68px;width:178px;z-index:90;display:none;flex-direction:column;gap:2px;font-weight:800;font-size:10.5px;line-height:1;white-space:nowrap}
 body.presenting #ptime{display:flex}
-body.presenting.oncover #ptime{top:auto;bottom:14px;right:auto;left:50%;transform:translateX(-50%)}
-#ptime b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--rust)}
-#ptime .tbar{width:240px;height:12px;border:2px solid var(--ink);border-radius:8px;background:#e7d3a1;overflow:hidden}
+#ptime .tl{display:flex;justify-content:space-between}
+#ptime b{font-weight:900;color:var(--rust);font-size:11px}
+#ptime .tbar{height:6px;border:2px solid var(--ink);border-radius:5px;background:#e7d3a1;overflow:hidden;box-sizing:content-box}
 #ptime .tbar i{display:block;height:100%;width:0;background:var(--rust)}
 #pdots{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);display:flex;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:3px 9px}
 #pdots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#e7d3a1;cursor:pointer}
@@ -286,7 +286,7 @@ body.presenting #drawer{top:216px;max-height:380px}
     <div class="row"><button class="btn pri" id="b-cover-go" style="font-size:20px">Começar as cenas</button><button class="btn" id="b-cover-x" style="font-size:20px">Sair</button></div>
   </div>
   <div id="road"></div>
-  <div id="ptime"><span>Cena <b id="pt-s">0:00</b> / <span id="pt-se">0:00</span></span><span class="tbar"><i id="pt-b"></i></span><span>Total <b id="pt-t">0:00</b> / <span id="pt-te">0:00</span></span></div>
+  <div id="ptime"><div class="tl"><span>Cena <b id="pt-s">0:00</b>/<span id="pt-se">0:00</span></span><span>Total <b id="pt-t">0:00</b>/<span id="pt-te">0:00</span></span></div><div class="tbar"><i id="pt-b"></i></div></div>
   <div id="pbar">
     <div class="pn" id="pn"></div>
     <div class="pt"><h3 id="pt"></h3><p id="pp"></p></div>
