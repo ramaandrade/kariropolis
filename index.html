@@ -194,6 +194,12 @@ button{font-family:inherit;color:inherit}
 #pbar .nav{display:flex;flex-direction:column;gap:6px;flex:none}
 #pbar .nrow{display:flex;gap:6px;justify-content:flex-end}
 #pbar .ibtn{height:34px;min-width:0;font-size:14px;padding:0 12px}
+#ptime{position:absolute;right:14px;top:210px;z-index:90;display:none;align-items:center;gap:12px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:5px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+body.presenting #ptime{display:flex}
+body.presenting.oncover #ptime{top:auto;bottom:14px;right:auto;left:50%;transform:translateX(-50%)}
+#ptime b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--rust)}
+#ptime .tbar{width:240px;height:12px;border:2px solid var(--ink);border-radius:8px;background:#e7d3a1;overflow:hidden}
+#ptime .tbar i{display:block;height:100%;width:0;background:var(--rust)}
 #pdots{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);display:flex;gap:6px;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:3px 9px}
 #pdots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:#e7d3a1;cursor:pointer}
 #pdots i.on{background:var(--rust)}
@@ -280,6 +286,7 @@ body.presenting #drawer{top:216px;max-height:380px}
     <div class="row"><button class="btn pri" id="b-cover-go" style="font-size:20px">Começar as cenas</button><button class="btn" id="b-cover-x" style="font-size:20px">Sair</button></div>
   </div>
   <div id="road"></div>
+  <div id="ptime"><span>Cena <b id="pt-s">0:00</b> / <span id="pt-se">0:00</span></span><span class="tbar"><i id="pt-b"></i></span><span>Total <b id="pt-t">0:00</b> / <span id="pt-te">0:00</span></span></div>
   <div id="pbar">
     <div class="pn" id="pn"></div>
     <div class="pt"><h3 id="pt"></h3><p id="pp"></p></div>
@@ -685,7 +692,13 @@ $('#p-voice').onclick=()=>{VOICE=!VOICE;setBtn('#p-voice',VOICE);if(VOICE)speak(
 $('#p-auto').onclick=()=>{AUTO=!AUTO;setBtn('#p-auto',AUTO);if(AUTO&&!VOICE)speak(VO[SI])};
 
 /* ---------- apresentação ---------- */
-let SI=0,PT=[];let pPaused=false;
+let SI=0,PT=[];let pPaused=false;let sceneT=0;
+const fmtT=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const EST=()=>VO.map(v=>Math.max(6,(v||'').length*.07+1.5));
+function timeUI(){if(!presenting)return;const E=EST(),tot=E.reduce((a,b)=>a+b,0),before=E.slice(0,SI).reduce((a,b)=>a+b,0);
+ $('#pt-s').textContent=fmtT(sceneT);$('#pt-se').textContent=fmtT(E[SI]);$('#pt-t').textContent=fmtT(before+sceneT);$('#pt-te').textContent=fmtT(tot);
+ $('#pt-b').style.width=Math.min(100,(before+sceneT)/tot*100)+'%'}
+setInterval(()=>{if(presenting&&!pPaused){sceneT+=.25;timeUI()}},250);
 const later=(ms,fn)=>{const w=()=>{if(pPaused){PT.push(setTimeout(w,250));return}fn()};PT.push(setTimeout(w,ms))};
 function clearPT(){PT.forEach(clearTimeout);PT=[];clearInterval(FF)}
 let FF=null;function fastForward(n,ms){let i=0;clearInterval(FF);FF=setInterval(()=>{if(pPaused)return;if(i++>=n||ended){clearInterval(FF);return}G.noEvents=true;const keep=modalOpen;modalOpen=false;tick();modalOpen=keep},ms)}
@@ -736,12 +749,12 @@ function buildRoad(){
 }
 let savedG=null;
 function startPres(){savedG=started?JSON.stringify(G):null;presenting=true;document.body.classList.add('presenting');$('#pdots').innerHTML=SCENES.map((_,i)=>`<i data-i="${i}"></i>`).join('');sceneGo(0)}
-function endPres(){if(pPaused){pPaused=false;setPause()}presenting=false;clearPT();stopSpeak();document.body.classList.remove('presenting');['#cover','#pbar','#road','#end'].forEach(x=>$(x).classList.remove('open'));spot([]);ended=false;modalOpen=false;$('#modal').classList.remove('open');$('#modal').innerHTML='';closeDrawer();$('#say').classList.remove('show');
+function endPres(){if(pPaused){pPaused=false;setPause()}presenting=false;clearPT();stopSpeak();document.body.classList.remove('presenting','oncover');['#cover','#pbar','#road','#end'].forEach(x=>$(x).classList.remove('open'));spot([]);ended=false;modalOpen=false;$('#modal').classList.remove('open');$('#modal').innerHTML='';closeDrawer();$('#say').classList.remove('show');
  if(savedG){G=JSON.parse(savedG);G.paused=true;started=true;savedG=null}else{G=BASE();started=false;$('#b-continue').style.display='none';$('#title').classList.add('open')}
  render()}
 function sceneGo(i){
  if(pPaused){pPaused=false;setPause()}
- SI=clamp(i,0,SCENES.length-1);const sc=SCENES[SI];clearPT();
+ SI=clamp(i,0,SCENES.length-1);const sc=SCENES[SI];clearPT();sceneT=0;document.body.classList.toggle('oncover',!!sc.cover);timeUI();
  $$('#pdots i').forEach((d,k)=>d.classList.toggle('on',k===SI));
  $('#road').classList.remove('open');$('#end').classList.remove('open');
  if(sc.cover){preset({});$('#cover').classList.add('open');$('#pbar').classList.remove('open');spot([]);speak(VO[0]);return}
