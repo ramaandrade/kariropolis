@@ -741,11 +741,13 @@ function pickVoice(){if(!SS)return;const vs=SS.getVoices(),pt=vs.filter(v=>/^pt/
  let m=br.find(v=>male.test(v.name))||pt.find(v=>male.test(v.name));
  vMale=!!m;vObj=m||br.find(v=>!/(francisca|luciana|maria|fernanda|female|feminin)/i.test(v.name))||br[0]||pt[0]||null}
 if(SS){pickVoice();SS.onvoiceschanged=pickVoice}else{['#p-voice','#p-auto'].forEach(x=>{const e=$(x);if(e)e.style.display='none'})}
+const PRON=[[/saberes/gi,'sabéris'],[/saber\b/gi,'sabér']];
+const sp=t=>PRON.reduce((a,[r,v])=>a.replace(r,v),t);
 function stopSpeak(){vTok++;try{SS&&SS.cancel()}catch(e){}}
 function afterScene(){if(AUTO&&presenting&&SI<SCENES.length-1)later(1500,()=>sceneGo(SI+1))}
 function advance(tok){if(tok!==vTok)return;vTok++;afterScene()}
 function speak(txt){stopSpeak();if(!txt)return;const tok=vTok;
- if(VOICE&&SS){try{SS.resume();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(vObj)u.voice=vObj;u.rate=1;u.pitch=vMale?1:.7;u.onend=()=>advance(tok);u.onerror=()=>{};SS.speak(u);if(AUTO)later(txt.length*95+6000,()=>advance(tok));return}catch(e){}}
+ if(VOICE&&SS){try{SS.resume();const u=new SpeechSynthesisUtterance(sp(txt));u.lang='pt-BR';if(vObj)u.voice=vObj;u.rate=1;u.pitch=vMale?1:.7;u.onend=()=>advance(tok);u.onerror=()=>{};SS.speak(u);if(AUTO)later(txt.length*95+6000,()=>advance(tok));return}catch(e){}}
  if(AUTO)later(Math.max(6000,txt.length*65),()=>advance(tok))}
 function setBtn(id,on){const b=$(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
 $('#p-voice').onclick=()=>{VOICE=!VOICE;setBtn('#p-voice',VOICE);if(VOICE)speak(VO[SI]);else stopSpeak()};
@@ -837,7 +839,7 @@ const BIO={
  quiteria:'Mestra do barro e do artesanato. Transforma cerâmica em renda e leva a arte do Cariri para fora da região.',
  tonho:'Braço forte da construção e do mutirão. Faz as melhorias saírem mais baratas e alivia a cidade quando chega gente demais.',
  vitorino:'Um pterossauro entregador que liga Crato, Juazeiro e Barbalha. Cuida da logística e do comércio entre as cidades.',
- boi:'Boi de chapéu que reina nos engenhos. Faz a moagem da cana render mais e a rapadura chegar longe.',
+ boi:'Boi de gibão colorido que reina nos engenhos. Faz a moagem da cana render mais e a rapadura chegar longe.',
  libacan:'Guerreiro da aldeia, defensor da floresta. Ensina a vida em comunidade, os artefatos e a culinária da mata, e reforça o Capitão e o Arari.'
 };
 const FRI={joca:['tonho'],bento:['capitao'],chico:['quiteria','damiao'],capitao:['libacan','arari'],arari:['capitao','libacan'],romualdo:['tonho','vitorino'],damiao:['lourival','chico'],lourival:['damiao'],quiteria:['chico'],tonho:['joca','romualdo'],vitorino:['romualdo','bento'],boi:['arari'],libacan:['capitao','arari']};
@@ -884,7 +886,7 @@ function cSay(){
  clearTimeout(cTimer);const tok=++cTok,txt=cText(CH[cI]),im=$('#cx-img');
  const next=()=>{if(tok!==cTok||!cOn||cPaused)return;cTok++;im.classList.remove('talk');cTimer=setTimeout(()=>{if(cOn&&!cPaused)cNext()},2200)};
  im.classList.add('talk');
- if(VOICE&&SS){try{SS.resume();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(vObj)u.voice=vObj;u.rate=1;u.pitch=vMale?1:.7;u.onend=next;u.onerror=()=>{};SS.speak(u);cTimer=setTimeout(next,txt.length*95+6000);return}catch(e){}}
+ if(VOICE&&SS){try{SS.resume();const u=new SpeechSynthesisUtterance(sp(txt));u.lang='pt-BR';if(vObj)u.voice=vObj;u.rate=1;u.pitch=vMale?1:.7;u.onend=next;u.onerror=()=>{};SS.speak(u);cTimer=setTimeout(next,txt.length*95+6000);return}catch(e){}}
  cTimer=setTimeout(next,Math.max(8000,txt.length*70));
 }
 function cNext(){if(cI<CH.length-1)cShow(cI+1);else cClose()}
