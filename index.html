@@ -216,6 +216,45 @@ body.presenting #drawer{top:216px;max-height:380px}
 #title.screen,#cover.screen{background:#4db4ee url(img/capa.jpg) center/100% 100% no-repeat;justify-content:flex-start;padding-top:557px}
 #title h1,#title p,#strip,#cover h1,#cover p,#cover .gal{display:none!important}
 #title .row .btn,#cover .row .btn{font-size:24px!important;padding:6px 30px!important}
+#chars.screen{background:linear-gradient(#4db4ee,#d4f1fb 52%,#9bd16a 52.1%,#6faa4c);z-index:95;padding:0;display:none;text-align:left}
+#chars.screen.open{display:block}
+.cx-top{position:absolute;left:28px;top:16px;right:28px;display:flex;justify-content:space-between;align-items:center}
+.cx-tag{background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:2px 18px;font-weight:800;font-size:16px;letter-spacing:1.5px;box-shadow:0 3px 0 var(--ink)}
+.cx-count{font-family:var(--display);font-size:26px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.cx-stage{position:absolute;left:30px;top:56px;width:480px;height:560px}
+.cx-glow{position:absolute;left:30px;top:40px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#fff6c8 45%,rgba(255,246,200,0) 72%)}
+.cx-ground{position:absolute;left:70px;bottom:44px;width:340px;height:36px;border-radius:50%;background:rgba(43,31,63,.28)}
+#cx-img{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);max-width:420px;max-height:500px;height:500px;width:auto;object-fit:contain;filter:drop-shadow(0 8px 0 rgba(43,31,63,.3))}
+#cx-img.pop{animation:cxpop .5s cubic-bezier(.2,1.4,.4,1)}
+#cx-img.talk{animation:cxtalk 1.1s ease-in-out infinite}
+@keyframes cxpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes cxtalk{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
+.cx-card{position:absolute;left:530px;top:56px;width:722px;height:562px;background:var(--paper);border:5px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:16px 22px;overflow:hidden}
+.cx-card h2{font-family:var(--display);font-weight:400;font-size:40px;line-height:1.05;margin:0;color:var(--rust)}
+.cx-role{display:inline-block;margin:6px 0 8px;background:var(--sun);border:3px solid var(--ink);border-radius:999px;padding:0 14px;font-weight:800;font-size:17px}
+.cx-bio{margin:0 0 8px;font-size:17px;line-height:1.3;font-weight:700}
+.cx-grid{display:grid;grid-template-columns:170px 1fr;gap:8px;margin-bottom:8px}
+.cx-box{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:7px 12px;margin-bottom:8px;font-size:16px;line-height:1.28;font-weight:700}
+.cx-grid .cx-box{margin:0}
+.cx-box label{display:block;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--rust);font-weight:800;margin-bottom:2px}
+.cx-box b{font-size:19px;display:block}
+.cx-meta{margin-top:5px;display:flex;gap:8px}
+.cx-meta i{font-style:normal;background:#e7d3a1;border:2px solid var(--ink);border-radius:9px;padding:0 9px;font-size:14px;font-weight:800}
+.cx-fr{display:flex;gap:12px;flex-wrap:wrap}
+.cx-fr div{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800}
+.cx-fr img{height:46px}
+.cx-dots{position:absolute;left:530px;width:722px;top:632px;display:flex;justify-content:center;gap:7px}
+.cx-dots i{width:13px;height:13px;border-radius:50%;border:3px solid var(--ink);background:#e7d3a1;cursor:pointer}
+.cx-dots i.on{background:var(--rust);transform:scale(1.25)}
+.cx-ctl{position:absolute;left:0;right:0;top:660px;display:flex;justify-content:center;gap:12px}
+.cx-ctl .btn{font-size:19px!important;padding:4px 22px!important}
+.cx-hi{border-color:var(--rust);background:#fff0c9;border-width:4px;font-size:17px}
+.cx-hi b{font-size:22px;color:var(--rust)}
+.cx-li{display:block;margin:2px 0}.cx-li b{display:inline;font-size:17px;color:var(--ink);margin-right:8px}
+.cx-tm{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11px;line-height:1;background:rgba(255,244,214,.85);border:2px solid var(--ink);border-radius:10px;padding:3px 10px}
+.cx-tm b{color:var(--rust);font-size:12px}
+.cx-bar{width:90px;height:6px;border:2px solid var(--ink);border-radius:5px;background:#e7d3a1;overflow:hidden;box-sizing:content-box}
+.cx-bar i{display:block;height:100%;width:0;background:var(--rust)}
 body.oncover #ptime{display:none!important}
 </style>
 </head>
@@ -280,8 +319,24 @@ body.oncover #ptime{display:none!important}
   <div id="title" class="screen open">
     <h1>Karirópolis</h1>
     <p>Gerencie uma cidade do Cariri aos pés da Chapada do Araripe. Faça o caixa crescer sem deixar a natureza e a cultura chegarem a zero.</p>
-    <div class="row"><button class="btn pri" id="b-continue" style="font-size:22px;padding:8px 28px;display:none">Continuar jogo</button><button class="btn pri" id="b-start" style="font-size:22px;padding:8px 28px">Novo jogo</button><button class="btn" id="b-tour" style="font-size:22px;padding:8px 24px">Ver apresentação</button></div>
+    <div class="row"><button class="btn pri" id="b-continue" style="font-size:22px;padding:8px 28px;display:none">Continuar jogo</button><button class="btn pri" id="b-start" style="font-size:22px;padding:8px 28px">Novo jogo</button><button class="btn" id="b-chars" style="font-size:22px;padding:8px 24px">Personagens</button><button class="btn" id="b-tour" style="font-size:22px;padding:8px 24px">Ver apresentação</button></div>
     <div id="strip"></div>
+  </div>
+  <div id="chars" class="screen" role="dialog" aria-label="Personagens">
+    <div class="cx-top"><span class="cx-tag">PERSONAGENS</span><span class="cx-tm" id="cx-tm"><span>Personagem <b id="cx-ts">0:00</b>/<span id="cx-te">0:00</span></span><span class="cx-bar"><i id="cx-tb"></i></span><span>Total <b id="cx-tt">0:00</b>/<span id="cx-ta">0:00</span></span></span><span class="cx-count" id="cx-n">1 / 13</span></div>
+    <div class="cx-stage"><div class="cx-glow"></div><div class="cx-ground"></div><img id="cx-img" alt=""></div>
+    <div class="cx-card">
+      <h2 id="cx-name"></h2><div class="cx-role" id="cx-role"></div>
+      <p class="cx-bio" id="cx-bio"></p>
+      <div class="cx-grid">
+        <div class="cx-box"><label>Contratação</label><b id="cx-cost"></b></div>
+        <div class="cx-box w2"><label>Bônus permanente</label><span id="cx-pas"></span></div>
+      </div>
+      <div class="cx-box cx-hi"><label>Habilidade especial</label><b id="cx-act"></b><span id="cx-actx"></span><div class="cx-meta" id="cx-meta"></div></div>
+      <div class="cx-box"><label>Combina com</label><div class="cx-fr" id="cx-fr"></div></div>
+    </div>
+    <div class="cx-dots" id="cx-dots"></div>
+    <div class="cx-ctl"><button class="btn" id="cx-prev">Anterior</button><button class="btn pri" id="cx-pause">Pausar</button><button class="btn" id="cx-next">Próximo</button><button class="btn" id="cx-x">Voltar ao início</button></div>
   </div>
   <div id="end" class="screen"></div>
   <div id="cover" class="screen">
@@ -768,6 +823,80 @@ function sceneGo(i){
  sc.s();if(sc.road)buildRoad();speak(VO[SI]);
 }
 $('#b-cover-go').onclick=()=>sceneGo(1);$('#b-cover-x').onclick=()=>endPres();
+
+/* ===== Personagens: apresentação individual com voz ===== */
+const BIO={
+ joca:'Guardião dos cofres da cidade. Experiente e econômico, ele corta o custo das obras e faz auditorias que deixam todo mundo gastando menos.',
+ bento:'Um dinossauro de capacete que entende de pedra e de fóssil. Ele faz a pedreira render mais e transforma o geoturismo em renda para a região.',
+ chico:'O peixe de chapéu de palha é a alma da feira. Defende a agricultura familiar, vende pequi fresquinho e ainda economiza água.',
+ capitao:'Líder da defesa ambiental e do ecoturismo. Com o seu escudo, ele protege a Chapada contra queimadas e desmatamento.',
+ arari:'O guardião das nascentes. Conhece o extrativismo da mata e cuida para que a água nunca falte, mesmo na seca.',
+ romualdo:'Um padre de cajado que conduz a fé e o turismo religioso. Faz o santuário render e sabe organizar a romaria sem bagunça.',
+ damiao:'Rei do reisado, das fitas e da economia criativa. Mantém a cultura viva e anima a feira com festa e música.',
+ lourival:'O pifeiro que dá ritmo ao trabalho. Quando a cultura está forte, ele faz toda a produção render mais.',
+ quiteria:'Mestra do barro e do artesanato. Transforma cerâmica em renda e leva a arte do Cariri para fora da região.',
+ tonho:'Braço forte da construção e do mutirão. Faz as melhorias saírem mais baratas e alivia a cidade quando chega gente demais.',
+ vitorino:'Um pterossauro entregador que liga Crato, Juazeiro e Barbalha. Cuida da logística e do comércio entre as cidades.',
+ boi:'Boi de chapéu que reina nos engenhos. Faz a moagem da cana render mais e a rapadura chegar longe.',
+ libacan:'Guerreiro da aldeia, defensor da floresta. Ensina a vida em comunidade, os artefatos e a culinária da mata, e reforça o Capitão e o Arari.'
+};
+const FRI={joca:['tonho'],bento:['capitao'],chico:['quiteria','damiao'],capitao:['libacan','arari'],arari:['capitao','libacan'],romualdo:['tonho','vitorino'],damiao:['lourival','chico'],lourival:['damiao'],quiteria:['chico'],tonho:['joca','romualdo'],vitorino:['romualdo','bento'],boi:['arari'],libacan:['capitao','arari']};
+const ABS={
+ joca:'Auditoria. Por vinte dias, as melhorias ficam trinta por cento mais baratas.',
+ bento:'Descoberta de fóssil. Atrai geoturismo e rende noventa moedas, além de fortalecer um pouco a cultura.',
+ chico:'Dia do Pequi. Por doze dias, a feira rende sessenta por cento mais, e a cultura também sobe.',
+ capitao:'Operação Chapada. Bloqueia queimadas e desmatamento e aumenta bastante a sustentabilidade. Com o Libacan na equipe, o efeito é ainda maior.',
+ arari:'Proteger nascentes. Recupera a água da cidade e religa o engenho, se ele estiver parado. Com o Libacan na equipe, o efeito é maior.',
+ romualdo:'Convocar romaria. Por quinze dias, o santuário rende o dobro e a cultura sobe, mas o fluxo de visitantes aumenta, então é preciso cuidado com a superlotação.',
+ damiao:'Festival de Reisado. A cultura sobe bastante e a feira rende mais por dez dias. Custa cinquenta moedas.',
+ lourival:'Banda cabaçal. Por doze dias, toda a produção da cidade rende vinte e cinco por cento mais.',
+ quiteria:'Mostra de cerâmica. Vende artesanato para fora, rende setenta moedas e fortalece a cultura.',
+ tonho:'Mutirão. Faz obras de infraestrutura que reduzem bastante o fluxo de visitantes e aliviam a superlotação.',
+ vitorino:'Rota inter-regional. Liga Crato, Juazeiro e Barbalha, rende sessenta moedas e reduz o fluxo de visitantes.',
+ boi:'Moagem dobrada. Por dez dias, o engenho produz o dobro, mas gasta um pouco de água.',
+ libacan:'Roda de saberes. Cada vez que você usa, ele traz um ensinamento diferente, em um ciclo de três. Primeiro, vida em comunidade: aumenta a cultura e diminui o fluxo de visitantes. Depois, artefatos: rende moedas e faz a feira render mais. Por último, culinária da floresta: rende moedas e aumenta a cultura e a sustentabilidade.'
+};
+const ABL={libacan:[['1. Vida em comunidade','Cultura +10 e fluxo de visitantes −20'],['2. Artefatos','+40 moedas e Feira ×1,3 por 12 dias'],['3. Culinária da floresta','+50 moedas, Cultura +6 e Sustentabilidade +4']]};
+let cI=0,cOn=false,cPaused=false,cTok=0,cTimer=null;
+$('#cx-dots').innerHTML=CH.map((c,i)=>`<i data-i="${i}" title="${c.short}"></i>`).join('');
+$('#cx-dots').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){cPaused=false;setCP();cShow(+i)}};
+function setCP(){$('#cx-pause').textContent=cPaused?'Continuar':'Pausar'}
+function cText(c){return `${c.name}. ${c.role}. ${BIO[c.id]} Habilidade especial. ${ABS[c.id]}`}
+let cT=0;
+const cEst=()=>CH.map(c=>Math.max(8,cText(c).length*.07+2.2));
+function cTimeUI(){const E=cEst(),tot=E.reduce((a,b)=>a+b,0),bef=E.slice(0,cI).reduce((a,b)=>a+b,0);
+ $('#cx-ts').textContent=fmtT(cT);$('#cx-te').textContent=fmtT(E[cI]);$('#cx-tt').textContent=fmtT(bef+cT);$('#cx-ta').textContent=fmtT(tot);
+ $('#cx-tb').style.width=Math.min(100,(bef+cT)/tot*100)+'%'}
+setInterval(()=>{if(cOn&&!cPaused){cT+=.25;cTimeUI()}},250);
+function cShow(i){
+ cI=i;cT=0;const c=CH[i];stopSpeak();clearTimeout(cTimer);
+ $('#cx-n').textContent=(i+1)+' / '+CH.length;
+ const im=$('#cx-img');im.classList.remove('pop','talk');im.src=imgSrc(c.id);void im.offsetWidth;im.classList.add('pop');
+ $('#cx-name').textContent=c.name;$('#cx-role').textContent=c.role;$('#cx-bio').textContent=BIO[c.id];
+ $('#cx-cost').textContent=c.cost+' moedas';$('#cx-pas').textContent=c.passive;
+ $('#cx-act').textContent=c.act.name;$('#cx-actx').innerHTML=ABL[c.id]?`<span style="display:block;margin:2px 0 3px">Cada uso traz um ensinamento, em ciclo de três:</span>`+ABL[c.id].map(a=>`<span class="cx-li"><b>${a[0]}</b>${a[1]}</span>`).join(''):c.act.text;
+ $('#cx-meta').innerHTML=`<i>Custo: ${c.act.cost?c.act.cost+' moedas':'grátis'}</i><i>Recarga: ${c.act.cd} dias</i>`;
+ $('#cx-fr').innerHTML=(FRI[c.id]||[]).map(f=>`<div><img src="${imgSrc(f)}" alt="">${CHI[f].short}</div>`).join('');
+ [...$('#cx-dots').children].forEach((d,k)=>d.classList.toggle('on',k===i));cTimeUI();
+ if(!cPaused)cSay();
+}
+function cSay(){
+ clearTimeout(cTimer);const tok=++cTok,txt=cText(CH[cI]),im=$('#cx-img');
+ const next=()=>{if(tok!==cTok||!cOn||cPaused)return;cTok++;im.classList.remove('talk');cTimer=setTimeout(()=>{if(cOn&&!cPaused)cNext()},2200)};
+ im.classList.add('talk');
+ if(VOICE&&SS){try{SS.resume();const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(vObj)u.voice=vObj;u.rate=1;u.pitch=vMale?1:.7;u.onend=next;u.onerror=()=>{};SS.speak(u);cTimer=setTimeout(next,txt.length*95+6000);return}catch(e){}}
+ cTimer=setTimeout(next,Math.max(8000,txt.length*70));
+}
+function cNext(){if(cI<CH.length-1)cShow(cI+1);else cClose()}
+function cOpen(){cOn=true;cPaused=false;setCP();$('#title').classList.remove('open');$('#chars').classList.add('open');cShow(0)}
+function cClose(){cOn=false;cTok++;clearTimeout(cTimer);stopSpeak();$('#chars').classList.remove('open');$('#title').classList.add('open')}
+$('#b-chars').onclick=cOpen;
+$('#cx-x').onclick=cClose;
+$('#cx-next').onclick=()=>{cPaused=false;setCP();cNext()};
+$('#cx-prev').onclick=()=>{cPaused=false;setCP();cShow(Math.max(0,cI-1))};
+$('#cx-pause').onclick=()=>{cPaused=!cPaused;setCP();if(cPaused){cTok++;clearTimeout(cTimer);stopSpeak();$('#cx-img').classList.remove('talk')}else cSay()};
+document.addEventListener('keydown',e=>{if(!cOn)return;if(e.key==='Escape')cClose();else if(e.key==='ArrowRight')$('#cx-next').click();else if(e.key==='ArrowLeft')$('#cx-prev').click();else if(e.key===' '){e.preventDefault();$('#cx-pause').click()}});
+window.__K=Object.assign(window.__K||{},{charsOpen:cOpen,charsNext:cNext});
 function setPause(){$('#p-pause').textContent=pPaused?'Continuar':'Pausar';$('#p-pause').classList.toggle('on',pPaused);try{if(SS){pPaused?SS.pause():SS.resume()}}catch(e){}}
 $('#p-pause').onclick=()=>{pPaused=!pPaused;setPause()};
 $('#p-restart').onclick=()=>sceneGo(0);
